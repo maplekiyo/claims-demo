@@ -1,0 +1,23 @@
+{
+  "policy_no": "P-100111",
+  "claimant_name": "佐々木 修",
+  "admission_date": "2026-07-13",
+  "discharge_date": "2026-07-27",
+  "illness_name": "胃がん",
+  "surgeries": [
+    {
+      "name": "腹腔鏡下胃切除術",
+      "date": "2026-07-15"
+    },
+    {
+      "name": "腹腔鏡下胆嚢摘出術",
+      "date": "2026-07-15"
+    }
+  ],
+  "claim_id": "C011",
+  "title": "同じ日に2つの手術",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

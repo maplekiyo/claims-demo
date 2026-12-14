@@ -1,0 +1,19 @@
+{
+  "policy_no": "P-100102",
+  "claimant_name": "高橋 大輔",
+  "admission_date": "2026-08-11",
+  "discharge_date": "2026-08-16",
+  "illness_name": "急性虫垂炎",
+  "surgeries": [
+    {
+      "name": "腹腔鏡下虫垂切除術",
+      "date": "2026-08-11"
+    }
+  ],
+  "claim_id": "C002",
+  "title": "虫垂炎で6日入院し手術",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

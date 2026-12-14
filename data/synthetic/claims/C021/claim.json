@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100121",
+  "claimant_name": "阿部 真一",
+  "admission_date": "2026-10-05",
+  "discharge_date": "2026-10-16",
+  "illness_name": "胃潰瘍",
+  "surgeries": [],
+  "claim_id": "C021",
+  "title": "責任開始前に発病(2年以内)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

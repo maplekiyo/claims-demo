@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100124",
+  "claimant_name": "藤田 正人",
+  "admission_date": "2026-07-10",
+  "discharge_date": "2026-07-24",
+  "illness_name": "脳梗塞",
+  "surgeries": [],
+  "claim_id": "C024",
+  "title": "同じ病気の再入院で60日を使い切っている",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

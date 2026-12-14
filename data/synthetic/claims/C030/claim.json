@@ -1,0 +1,19 @@
+{
+  "policy_no": "P-100130",
+  "claimant_name": "坂本 葵",
+  "admission_date": "2026-11-10",
+  "discharge_date": "2026-11-13",
+  "illness_name": "卵巣嚢腫",
+  "surgeries": [
+    {
+      "name": "腹腔鏡下卵巣嚢腫摘出術",
+      "date": "2026-11-10"
+    }
+  ],
+  "claim_id": "C030",
+  "title": "外来で手術してそのまま入院",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

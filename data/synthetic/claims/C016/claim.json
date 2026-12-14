@@ -1,0 +1,19 @@
+{
+  "policy_no": "P-100116",
+  "claimant_name": "清水 智子",
+  "admission_date": "2026-09-24",
+  "discharge_date": "2026-10-03",
+  "illness_name": "子宮筋腫",
+  "surgeries": [
+    {
+      "name": "腹腔鏡下子宮筋腫核出術",
+      "date": "2026-09-25"
+    }
+  ],
+  "claim_id": "C016",
+  "title": "診断書に医師名と発行日がない",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

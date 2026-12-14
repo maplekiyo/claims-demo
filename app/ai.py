@@ -1,0 +1,240 @@
+"""Claude API を呼ぶ部分。AIの仕事はここにある2つだけ。
+
+1. read_documents: 添付の診断書・領収書の画像(PDF)を読み取り、項目と「書類に印字されていた文字」を返す。
+   請求者がWebに入力した値は渡さない(書類だけを見て読むため)。
+2. judge: 約款の文章に照らして、日付計算では決められない点(治療目的か、手術が対象か、
+   所見に責任開始前の発病をうかがわせる記載があるか、前回と同じ病気か)を判断し、理由と根拠を返す。
+
+日数・金額・日付の比較、最終的な推奨(支払/要確認)はプログラム(pipeline.py)が決める。
+AIは「支払」を決めることはできず、AIの判断は「要確認」に倒す方向にだけ効く。
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import time
+from pathlib import Path
+
+import anthropic
+
+from . import policy
+
+MODEL = os.environ.get("CLAIMS_AI_MODEL", "claude-opus-5-5")
+EFFORT = os.environ.get("CLAIMS_AI_EFFORT", "medium")
+
+NS = {"anyOf": [{"type": "string"}, {"type": "null"}]}
+
+
+def F():  # 読み取った値と、その根拠になった書類上の文字
+    return {
+        "type": "object",
+        "properties": {"value": NS, "source_text": NS},
+        "required": ["value", "source_text"],
+        "additionalProperties": False,
+    }
+
+
+DIAG_FIELDS = ["patient_name", "birth_date", "illness_name", "onset_date", "first_visit_date", "admission_date",
+               "discharge_date", "admission_purpose", "clinical_notes", "hospital_name", "doctor_name", "issue_date"]
+RECEIPT_FIELDS = ["patient_name", "hospital_name", "period_from", "period_to", "care_type", "amount", "issue_date"]
+
+
+def _obj(fields, extra=None):
+    props = {k: F() for k in fields}
+    if extra:
+        props.update(extra)
+    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+
+
+SURGERY = {
+    "type": "object",
+    "properties": {
+        "name": F(), "date": F(),
+        "setting": {
+            "type": "object",
+            "properties": {"value": {"anyOf": [{"type": "string", "enum": ["入院中", "外来", "不明"]}, {"type": "null"}]},
+                           "source_text": NS},
+            "required": ["value", "source_text"], "additionalProperties": False,
+        },
+    },
+    "required": ["name", "date", "setting"],
+    "additionalProperties": False,
+}
+
+READ_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "documents": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "file": {"type": "string"},
+                    "doc_type": {"type": "string", "enum": ["診断書", "領収書", "その他"]},
+                    "doc_title": NS,
+                    "legibility_notes": {"type": "array", "items": {"type": "string"}},
+                    "diagnosis": {"anyOf": [_obj(DIAG_FIELDS, {"surgeries": {"type": "array", "items": SURGERY}}),
+                                            {"type": "null"}]},
+                    "receipt": {"anyOf": [_obj(RECEIPT_FIELDS), {"type": "null"}]},
+                },
+                "required": ["file", "doc_type", "doc_title", "legibility_notes", "diagnosis", "receipt"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["documents"],
+    "additionalProperties": False,
+}
+
+READ_PROMPT = """あなたは生命保険の給付金請求の受付で、添付書類を読み取る担当です。
+添付された各ファイルについて、書類の種類を判定し、書かれている項目を読み取ってください。
+
+ルール:
+- 書類に書かれていることだけを読む。推測で補わない。空欄・記載なしの項目は value と source_text を null にする。
+- source_text には、その値の根拠として書類に印字されている文字をそのまま書き写す(和暦なら和暦のまま)。
+- 日付の value は YYYY-MM-DD に直す(令和1年=2019年)。金額の value は数字だけ(カンマや「円」を除く)。
+- 氏名は姓と名の間に半角スペースを1つ入れ、「様」などの敬称は除く。
+- doc_type は「診断書」(入院・手術証明書を含む)、「領収書」(診療費の領収書・明細)、「その他」のいずれか。
+  診断書なら diagnosis を、領収書なら receipt を埋め、もう一方は null。その他なら両方 null。
+- 入院がない(外来のみ)診断書では admission_date、discharge_date、admission_purpose を null にする。
+- 手術欄の setting は、入院中の手術なら「入院中」、外来の手術なら「外来」、どちらとも読めない記載なら「不明」。
+  手術がなければ surgeries は空の配列。
+- clinical_notes は経過・所見欄の文章を省略せずに写す。
+- 文字がかすれて読めない、欄が切れているなど、読み取りに不安がある点は legibility_notes に書く。
+- file には、各画像の直前に示したファイル名をそのまま入れる。"""
+
+JUDGE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "treatment_purpose": {
+            "type": "object",
+            "properties": {"judgment": {"type": "string", "enum": ["治療目的", "治療目的でない", "不明確", "入院なし"]},
+                           "reason": {"type": "string"}, "evidence": NS},
+            "required": ["judgment", "reason", "evidence"], "additionalProperties": False,
+        },
+        "surgeries": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"name": {"type": "string"},
+                               "covered": {"type": "string", "enum": ["対象", "対象外", "不明確"]},
+                               "reason": {"type": "string"}, "clause": {"type": "string"}},
+                "required": ["name", "covered", "reason", "clause"], "additionalProperties": False,
+            },
+        },
+        "earliest_illness_evidence": {
+            "type": "object",
+            "properties": {
+                "date": NS,
+                "certainty": {"type": "string", "enum": ["時期が明確", "時期不明の記載あり", "記載なし"]},
+                "evidence": NS,
+            },
+            "required": ["date", "certainty", "evidence"], "additionalProperties": False,
+        },
+        "same_illness_as_previous": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"previous_illness": {"type": "string"},
+                               "judgment": {"type": "string", "enum": ["同じ病気", "別の病気", "不明確"]},
+                               "reason": {"type": "string"}},
+                "required": ["previous_illness", "judgment", "reason"], "additionalProperties": False,
+            },
+        },
+        "other_concerns": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"concern": {"type": "string"}, "evidence": NS,
+                               "affects_payment": {"type": "boolean"}},
+                "required": ["concern", "evidence", "affects_payment"], "additionalProperties": False,
+            },
+        },
+        "summary": {"type": "string"},
+    },
+    "required": ["treatment_purpose", "surgeries", "earliest_illness_evidence", "same_illness_as_previous",
+                 "other_concerns", "summary"],
+    "additionalProperties": False,
+}
+
+JUDGE_PROMPT = """あなたは生命保険の給付金査定を手伝う担当です。下の架空約款に照らして、
+日付や金額の計算では決められない点だけを判断してください。日数や金額の計算はしないでください(別のプログラムが行います)。
+支払うかどうかの最終判断もしません。判断に迷う点は「不明確」として、理由を書いてください。
+事実が不明確なまま、請求者に不利な方向へ決めつけないでください。
+
+判断すること:
+1. treatment_purpose: 入院が病気の治療を目的としているか(第1条、第4条)。入院がなければ「入院なし」。
+2. surgeries: 診断書の各手術が手術給付金の対象か(第3条、第4条)。clause には当てはめた条項を書く。
+3. earliest_illness_evidence: 傷病名の病気について、症状・受診・治療が最初にあったと分かる時期。
+   発病日欄だけでなく、経過・所見の文章も読む。date は YYYY-MM-DD、YYYY-MM、YYYY のいずれかの形で、分かる精度で書く。
+   時期の書かれていない「以前から」などの記載しかなければ certainty を「時期不明の記載あり」、date は null。
+   責任開始日との比較はしなくてよい(プログラムが行う)。
+4. same_illness_as_previous: 「前回の入院」に挙げたものそれぞれについて、今回と同じ病気
+   (医学上重要な関係がある病気を含む、第2条)か。前回の入院がなければ空の配列。
+5. other_concerns: 上の4つ以外で、査定担当が確認すべき点(請求の傷病名と診断書の食い違いなど)。
+   支払の可否や金額に影響しうるなら affects_payment を true にする。なければ空の配列。
+6. summary: 査定担当向けに、判断の要点を2〜3文で。
+
+架空約款:
+{policy}"""
+
+
+def _client():
+    return anthropic.Anthropic()
+
+
+def _call(content, schema, max_tokens=16000):
+    """構造化出力で1回呼ぶ。拒否されたときはサーバー側のフォールバックに任せる。"""
+    t0 = time.time()
+    resp = _client().beta.messages.create(
+        model=MODEL,
+        max_tokens=max_tokens,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": schema}},
+        messages=[{"role": "user", "content": content}],
+    )
+    meta = dict(model=resp.model, stop_reason=resp.stop_reason, seconds=round(time.time() - t0, 1),
+                input_tokens=resp.usage.input_tokens, output_tokens=resp.usage.output_tokens)
+    if resp.stop_reason == "refusal":
+        raise AIError("Claude がこの依頼を断りました", meta)
+    if resp.stop_reason == "max_tokens":
+        raise AIError("出力が上限で切れました", meta)
+    text = next((b.text for b in resp.content if b.type == "text"), None)
+    if text is None:
+        raise AIError("応答にテキストがありません", meta)
+    return json.loads(text), meta
+
+
+class AIError(Exception):
+    def __init__(self, msg, meta=None):
+        super().__init__(msg)
+        self.meta = meta or {}
+
+
+def _media_block(path: Path):
+    data = base64.standard_b64encode(path.read_bytes()).decode()
+    ext = path.suffix.lower()
+    if ext == ".pdf":
+        return {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": data}}
+    mt = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
+          ".gif": "image/gif"}.get(ext, "image/jpeg")
+    return {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data}}
+
+
+class ClaudeAI:
+    mode = "claude"
+
+    def read_documents(self, files: list[Path]):
+        content = []
+        for p in files:
+            content.append({"type": "text", "text": f"ファイル名: {p.name}"})
+            content.append(_media_block(p))
+        content.append({"type": "text", "text": READ_PROMPT})
+        return _call(content, READ_SCHEMA)
+
+    def judge(self, context: dict):
+        content = [{"type": "text", "text": JUDGE_PROMPT.format(policy=policy.policy_text())},
+                   {"type": "text", "text": "判断材料(JSON):\n" + json.dumps(context, ensure_ascii=False, indent=2)}]
+        return _call(content, JUDGE_SCHEMA, max_tokens=8000)

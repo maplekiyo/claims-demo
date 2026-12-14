@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100128",
+  "claimant_name": "村上 晴美",
+  "admission_date": "2026-09-07",
+  "discharge_date": "2026-09-15",
+  "illness_name": "十二指腸潰瘍",
+  "surgeries": [],
+  "claim_id": "C028",
+  "title": "再入院が同じ病気か分かりにくい",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

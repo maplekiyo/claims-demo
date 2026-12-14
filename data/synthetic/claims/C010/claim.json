@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100110",
+  "claimant_name": "山田 直子",
+  "admission_date": "2026-08-03",
+  "discharge_date": "2026-08-22",
+  "illness_name": "心不全",
+  "surgeries": [],
+  "claim_id": "C010",
+  "title": "同じ病気で再入院(日数を通算)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

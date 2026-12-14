@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100115",
+  "claimant_name": "林 和也",
+  "admission_date": "2026-08-18",
+  "discharge_date": "2026-08-25",
+  "illness_name": "急性膵炎",
+  "surgeries": [],
+  "claim_id": "C015",
+  "title": "請求の入院日と診断書の入院日が違う",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

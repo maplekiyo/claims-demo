@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100126",
+  "claimant_name": "後藤 浩",
+  "admission_date": "2026-10-19",
+  "discharge_date": "2026-10-24",
+  "illness_name": "肝機能障害",
+  "surgeries": [],
+  "claim_id": "C026",
+  "title": "入院目的が「精査および加療」",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

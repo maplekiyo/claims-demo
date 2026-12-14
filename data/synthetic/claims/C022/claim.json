@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100122",
+  "claimant_name": "石川 恵",
+  "admission_date": "2026-09-28",
+  "discharge_date": "2026-09-30",
+  "illness_name": "睡眠時無呼吸症候群の疑い",
+  "surgeries": [],
+  "claim_id": "C022",
+  "title": "検査のための入院",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

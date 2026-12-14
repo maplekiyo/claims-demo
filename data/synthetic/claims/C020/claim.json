@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100120",
+  "claimant_name": "橋本 ゆかり",
+  "admission_date": "2026-10-15",
+  "discharge_date": "2026-10-30",
+  "illness_name": "大腿骨頭壊死",
+  "surgeries": [],
+  "claim_id": "C020",
+  "title": "診断書の退院日が空欄",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

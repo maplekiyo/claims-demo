@@ -1,0 +1,19 @@
+{
+  "policy_no": "P-100112",
+  "claimant_name": "松本 彩",
+  "admission_date": "2026-10-26",
+  "discharge_date": "2026-11-01",
+  "illness_name": "狭心症",
+  "surgeries": [
+    {
+      "name": "経皮的冠動脈形成術",
+      "date": "2026-10-27"
+    }
+  ],
+  "claim_id": "C012",
+  "title": "責任開始前の発病だが2年経過後の入院",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

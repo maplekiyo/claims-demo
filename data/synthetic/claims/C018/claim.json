@@ -1,0 +1,18 @@
+{
+  "policy_no": "P-100118",
+  "claimant_name": "森 さやか",
+  "admission_date": "2026-11-04",
+  "discharge_date": "2026-11-06",
+  "illness_name": "扁桃炎",
+  "surgeries": [
+    {
+      "name": "口蓋扁桃手術",
+      "date": "2026-11-04"
+    }
+  ],
+  "claim_id": "C018",
+  "title": "手術ありなのに領収書だけ",
+  "files": [
+    "receipt.jpg"
+  ]
+}

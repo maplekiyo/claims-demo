@@ -1,0 +1,13 @@
+{
+  "policy_no": "P-100106",
+  "claimant_name": "中村 由美",
+  "admission_date": "2026-10-20",
+  "discharge_date": "2026-10-23",
+  "illness_name": "急性胃腸炎",
+  "surgeries": [],
+  "claim_id": "C006",
+  "title": "胃腸炎で4日入院(診断書なし)",
+  "files": [
+    "receipt.jpg"
+  ]
+}

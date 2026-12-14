@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100105",
+  "claimant_name": "山本 浩二",
+  "admission_date": "2026-06-01",
+  "discharge_date": "2026-08-14",
+  "illness_name": "脳梗塞",
+  "surgeries": [],
+  "claim_id": "C005",
+  "title": "脳梗塞で75日入院(60日上限)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

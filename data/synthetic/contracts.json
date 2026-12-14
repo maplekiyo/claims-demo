@@ -1,0 +1,270 @@
+{
+  "P-100101": {
+    "policy_no": "P-100101",
+    "insured_name": "佐藤 美咲",
+    "birth_date": "1975-04-12",
+    "daily_amount": 5000,
+    "coverage_start": "2019-04-01",
+    "history": []
+  },
+  "P-100102": {
+    "policy_no": "P-100102",
+    "insured_name": "高橋 大輔",
+    "birth_date": "1988-02-03",
+    "daily_amount": 10000,
+    "coverage_start": "2018-07-01",
+    "history": []
+  },
+  "P-100103": {
+    "policy_no": "P-100103",
+    "insured_name": "伊藤 恵子",
+    "birth_date": "1962-09-21",
+    "daily_amount": 5000,
+    "coverage_start": "2015-10-01",
+    "history": []
+  },
+  "P-100104": {
+    "policy_no": "P-100104",
+    "insured_name": "渡辺 翔太",
+    "birth_date": "1979-06-30",
+    "daily_amount": 5000,
+    "coverage_start": "2020-01-01",
+    "history": []
+  },
+  "P-100105": {
+    "policy_no": "P-100105",
+    "insured_name": "山本 浩二",
+    "birth_date": "1955-11-08",
+    "daily_amount": 10000,
+    "coverage_start": "2012-05-01",
+    "history": []
+  },
+  "P-100106": {
+    "policy_no": "P-100106",
+    "insured_name": "中村 由美",
+    "birth_date": "1990-12-15",
+    "daily_amount": 5000,
+    "coverage_start": "2021-03-01",
+    "history": []
+  },
+  "P-100107": {
+    "policy_no": "P-100107",
+    "insured_name": "小林 健太",
+    "birth_date": "1970-03-03",
+    "daily_amount": 10000,
+    "coverage_start": "2017-09-01",
+    "history": []
+  },
+  "P-100108": {
+    "policy_no": "P-100108",
+    "insured_name": "加藤 久美子",
+    "birth_date": "1950-01-25",
+    "daily_amount": 5000,
+    "coverage_start": "2010-11-01",
+    "history": []
+  },
+  "P-100109": {
+    "policy_no": "P-100109",
+    "insured_name": "吉田 隆",
+    "birth_date": "1968-08-08",
+    "daily_amount": 10000,
+    "coverage_start": "2016-02-01",
+    "history": [
+      {
+        "illness": "肺炎",
+        "admission": "2026-05-10",
+        "discharge": "2026-05-19",
+        "days_paid": 10
+      }
+    ]
+  },
+  "P-100110": {
+    "policy_no": "P-100110",
+    "insured_name": "山田 直子",
+    "birth_date": "1949-04-04",
+    "daily_amount": 5000,
+    "coverage_start": "2014-06-01",
+    "history": [
+      {
+        "illness": "慢性心不全",
+        "admission": "2026-04-01",
+        "discharge": "2026-05-20",
+        "days_paid": 50
+      }
+    ]
+  },
+  "P-100111": {
+    "policy_no": "P-100111",
+    "insured_name": "佐々木 修",
+    "birth_date": "1960-10-10",
+    "daily_amount": 10000,
+    "coverage_start": "2013-08-01",
+    "history": []
+  },
+  "P-100112": {
+    "policy_no": "P-100112",
+    "insured_name": "松本 彩",
+    "birth_date": "1972-07-17",
+    "daily_amount": 5000,
+    "coverage_start": "2022-04-01",
+    "history": []
+  },
+  "P-100113": {
+    "policy_no": "P-100113",
+    "insured_name": "井上 拓也",
+    "birth_date": "1983-05-05",
+    "daily_amount": 5000,
+    "coverage_start": "2019-01-01",
+    "history": []
+  },
+  "P-100114": {
+    "policy_no": "P-100114",
+    "insured_name": "木村 沙織",
+    "birth_date": "1985-03-21",
+    "daily_amount": 10000,
+    "coverage_start": "2018-03-01",
+    "history": []
+  },
+  "P-100115": {
+    "policy_no": "P-100115",
+    "insured_name": "林 和也",
+    "birth_date": "1977-01-09",
+    "daily_amount": 5000,
+    "coverage_start": "2017-12-01",
+    "history": []
+  },
+  "P-100116": {
+    "policy_no": "P-100116",
+    "insured_name": "清水 智子",
+    "birth_date": "1981-11-11",
+    "daily_amount": 5000,
+    "coverage_start": "2016-05-01",
+    "history": []
+  },
+  "P-100117": {
+    "policy_no": "P-100117",
+    "insured_name": "山口 雄一",
+    "birth_date": "1974-02-14",
+    "daily_amount": 10000,
+    "coverage_start": "2019-09-01",
+    "history": []
+  },
+  "P-100118": {
+    "policy_no": "P-100118",
+    "insured_name": "森 さやか",
+    "birth_date": "1993-08-19",
+    "daily_amount": 5000,
+    "coverage_start": "2020-07-01",
+    "history": []
+  },
+  "P-100119": {
+    "policy_no": "P-100119",
+    "insured_name": "池田 誠",
+    "birth_date": "1966-06-06",
+    "daily_amount": 5000,
+    "coverage_start": "2018-10-01",
+    "history": []
+  },
+  "P-100120": {
+    "policy_no": "P-100120",
+    "insured_name": "橋本 ゆかり",
+    "birth_date": "1958-12-01",
+    "daily_amount": 10000,
+    "coverage_start": "2015-01-01",
+    "history": []
+  },
+  "P-100121": {
+    "policy_no": "P-100121",
+    "insured_name": "阿部 真一",
+    "birth_date": "1971-04-28",
+    "daily_amount": 10000,
+    "coverage_start": "2026-03-01",
+    "history": []
+  },
+  "P-100122": {
+    "policy_no": "P-100122",
+    "insured_name": "石川 恵",
+    "birth_date": "1980-09-09",
+    "daily_amount": 5000,
+    "coverage_start": "2017-04-01",
+    "history": []
+  },
+  "P-100123": {
+    "policy_no": "P-100123",
+    "insured_name": "前田 理恵",
+    "birth_date": "1987-07-07",
+    "daily_amount": 5000,
+    "coverage_start": "2019-06-01",
+    "history": []
+  },
+  "P-100124": {
+    "policy_no": "P-100124",
+    "insured_name": "藤田 正人",
+    "birth_date": "1952-02-29",
+    "daily_amount": 5000,
+    "coverage_start": "2011-03-01",
+    "history": [
+      {
+        "illness": "脳梗塞",
+        "admission": "2026-03-02",
+        "discharge": "2026-05-05",
+        "days_paid": 60
+      }
+    ]
+  },
+  "P-100125": {
+    "policy_no": "P-100125",
+    "insured_name": "岡田 千夏",
+    "birth_date": "1976-10-30",
+    "daily_amount": 10000,
+    "coverage_start": "2025-06-01",
+    "history": []
+  },
+  "P-100126": {
+    "policy_no": "P-100126",
+    "insured_name": "後藤 浩",
+    "birth_date": "1964-03-15",
+    "daily_amount": 5000,
+    "coverage_start": "2018-02-01",
+    "history": []
+  },
+  "P-100127": {
+    "policy_no": "P-100127",
+    "insured_name": "長谷川 優",
+    "birth_date": "1969-05-25",
+    "daily_amount": 10000,
+    "coverage_start": "2025-11-01",
+    "history": []
+  },
+  "P-100128": {
+    "policy_no": "P-100128",
+    "insured_name": "村上 晴美",
+    "birth_date": "1961-01-31",
+    "daily_amount": 5000,
+    "coverage_start": "2016-09-01",
+    "history": [
+      {
+        "illness": "胃潰瘍",
+        "admission": "2026-06-01",
+        "discharge": "2026-06-14",
+        "days_paid": 14
+      }
+    ]
+  },
+  "P-100129": {
+    "policy_no": "P-100129",
+    "insured_name": "近藤 大樹",
+    "birth_date": "1978-12-24",
+    "daily_amount": 10000,
+    "coverage_start": "2014-12-01",
+    "history": []
+  },
+  "P-100130": {
+    "policy_no": "P-100130",
+    "insured_name": "坂本 葵",
+    "birth_date": "1995-04-02",
+    "daily_amount": 5000,
+    "coverage_start": "2019-05-01",
+    "history": []
+  }
+}

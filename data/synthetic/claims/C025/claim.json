@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100125",
+  "claimant_name": "岡田 千夏",
+  "admission_date": "2026-09-15",
+  "discharge_date": "2026-09-26",
+  "illness_name": "糖尿病",
+  "surgeries": [],
+  "claim_id": "C025",
+  "title": "所見に契約前からの治療歴",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

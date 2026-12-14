@@ -1,0 +1,19 @@
+{
+  "policy_no": "P-100117",
+  "claimant_name": "山口 雄一",
+  "admission_date": "2026-10-12",
+  "discharge_date": "2026-10-19",
+  "illness_name": "鼠径ヘルニア",
+  "surgeries": [
+    {
+      "name": "腹腔鏡下鼠径ヘルニア手術",
+      "date": "2026-10-13"
+    }
+  ],
+  "claim_id": "C017",
+  "title": "手術ありの請求だが手術日の記載がない",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}
