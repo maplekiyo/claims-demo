@@ -112,8 +112,9 @@ evals/
   report.md    最新の評価レポート
 docs/
   FDE計画.md   FDE計画(Claude Docの書き出し)
-  discovery/   発見段階の成果物(目次は discovery/README.md)
-  試用メモ.md  査定担当役の試用を書き留める用紙
+  discovery/   段階1 発見の成果物(目次は discovery/README.md)
+  prototype/   段階2 試作の資料(試用メモ trial-notes.md など)
+  validation/  段階3 検証の資料
 ```
 
 データを最初からやり直すときは、一覧の「データを初期状態に戻す」を押します(AIのキャッシュは残ります)。
