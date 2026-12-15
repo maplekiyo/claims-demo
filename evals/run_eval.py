@@ -212,7 +212,7 @@ def main():
     report = render(ai.mode, stamp, metrics, m, rows, n)
     name = "report-replay.md" if ai.mode == "replay" else "report.md"  # 再生では本番の評価レポートを上書きしない
     (OUT / name).write_text(report, encoding="utf-8")
-    print(report.split("## 失敗の一覧")[0])
+    print(report)  # 失敗の一覧と処理できなかった理由まで出す(CI のログで読めるように)
     print(f"詳細: evals/{name} と evals/results/{stamp}-{ai.mode}.json")
 
 

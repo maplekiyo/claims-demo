@@ -132,6 +132,18 @@ jobs:
         run: |
           if [ -f evals/report.md ]; then cat evals/report.md >> "$GITHUB_STEP_SUMMARY"; fi
 
+      - name: 全出力をログにも出す(成果物を取れない環境から読むため、gzip+base64)
+        if: always()
+        run: |
+          f=$(ls evals/results/*-claude.json 2>/dev/null | tail -1)
+          if [ -n "$f" ]; then
+            echo "::group::$f (gzip+base64)"
+            echo "-----BEGIN EVAL RESULTS-----"
+            gzip -9c "$f" | base64 -w 120
+            echo "-----END EVAL RESULTS-----"
+            echo "::endgroup::"
+          fi
+
       - name: レポートと全出力を残す
         if: always()
         uses: actions/upload-artifact@v4
