@@ -357,7 +357,15 @@ def process(claim: dict, contract: dict, files: list[Path], ai, edits: dict | No
     for i, h in enumerate(prev):
         j = match_previous(same_list, h, i, len(prev))
         jj = (j or {}).get("judgment", "不明確")
-        if jj == "同じ病気":
+        cur_name = norm_name(claim.get("illness_name") or "")
+        prev_name = norm_name(h["illness"])
+        # 「慢性心不全」と「心不全」のように一方が他方を含むなら同じ病名の言い方違いとみなす
+        names_related = not cur_name or cur_name in prev_name or prev_name in cur_name
+        if jj == "同じ病気" and not names_related:
+            # 安全策: 病名が違うのに AI が「同じ病気」と言い切ったときは、日数を通算せず人の確認に回す
+            reason("同じ病気の再入院か不明", f"前回({h['illness']}、{h['discharge']}退院)と今回({claim.get('illness_name')})で"
+                   f"病名が違うため、AIの「同じ病気」という判断を人が確認する。{(j or {}).get('reason') or ''}", "第2条")
+        elif jj == "同じ病気":
             used += h["days_paid"]
         elif jj == "不明確":
             reason("同じ病気の再入院か不明", f"前回({h['illness']}、{h['discharge']}退院)から180日以内の入院。"
