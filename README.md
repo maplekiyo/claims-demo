@@ -58,7 +58,7 @@ uvicorn app.main:app --reload --port 8000
 合成データの中身(正常12件、不備8件、謝絶相当5件、判断困難5件)は一覧の右端に出ます。
 査定担当役が受付から確定まで1件通すのが、試作段階の完了条件の1つです。
 
-Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼びます。結果は `var/ai_cache/` に保存し、同じ書類なら2回目からは呼びません(「AIで確認し直す」で呼び直せます)。
+Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼びます。結果は `var/ai_cache/` に保存し、同じ書類なら2回目からは呼びません(「AIで確認し直す」で呼び直せます)。プロンプト、スキーマ、約款の文、モデル、effort のどれかを変えると、キャッシュは使われずに呼び直します。
 リクエストにはサーバー側のフォールバック(`fallbacks: "default"`)を付けています。Claudeが安全上の理由で応答を断った場合に、別のモデルで自動的にやり直す設定です。不要なら `app/ai.py` の `_call` から外してください。
 
 ## 4. 評価とエラー分析
@@ -67,6 +67,7 @@ Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼
 python -m evals.run_eval              # 30件をClaudeで処理して、正解と比べる
 python -m evals.run_eval --mode mock  # 無料。プログラムのロジックだけを確かめる(全指標100%になるはず)
 python -m evals.run_eval --only C014 C027 --force   # 一部をキャッシュを使わずにやり直す
+python -m evals.run_eval --replay evals/results/<日時>-claude.json   # 保存したAI出力でプログラム側の直しだけ確かめる(Claudeを呼ばない)
 ```
 
 結果は `evals/report.md`(指標と失敗一覧)と `evals/results/`(全出力のJSON)に出ます。

@@ -11,6 +11,7 @@ AIは「支払」を決めることはできず、AIの判断は「要確認」�
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import time
@@ -265,8 +266,22 @@ def _normalize_read(data: dict) -> dict:
     return {**data, "documents": docs}
 
 
+def _version(*parts) -> str:
+    """プロンプト・スキーマ・モデル・effort から作る短い版番号。どれかが変わればキャッシュを使わない。"""
+    h = hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8"))
+    return h.hexdigest()[:10]
+
+
 class ClaudeAI:
     mode = "claude"
+
+    @property
+    def read_version(self):
+        return _version(READ_PROMPT, READ_SCHEMA, MODEL, EFFORT)
+
+    @property
+    def judge_version(self):
+        return _version(JUDGE_PROMPT, JUDGE_SCHEMA, policy.policy_text(), MODEL, EFFORT)
 
     def read_documents(self, files: list[Path]):
         content = []

@@ -99,11 +99,16 @@ def files_hash(files: list[Path]) -> str:
 # ------------------------------------------------------------------ AI呼び出し(キャッシュつき)
 def run_ai(ai, claim_id: str, files: list[Path], context_builder, force=False):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    key = f"{claim_id}-{ai.mode}-{files_hash(files) if files else 'nofiles'}"
+    # 読み取りのプロンプトやモデルを変えたら別のキャッシュになるよう、版番号を鍵に入れる
+    ver = getattr(ai, "read_version", "")
+    key = f"{claim_id}-{ai.mode}{'-' + ver if ver else ''}-{files_hash(files) if files else 'nofiles'}"
     cache = CACHE_DIR / f"{key}.json"
     if cache.exists() and not force:
         cached = json.loads(cache.read_text(encoding="utf-8"))
         # 当てはめの入力が変わっていなければ当てはめもキャッシュを使う
+        # 当てはめのプロンプトが変わっていたら、当てはめはキャッシュを使わない
+        if cached.get("judge_version") != getattr(ai, "judge_version", None):
+            return cached["read"], cached["read_meta"], None, None, None, cache
         return cached["read"], cached["read_meta"], cached.get("judge"), cached.get("judge_meta"), cached.get(
             "judge_context"), cache
     read, read_meta = ai.read_documents(files) if files else ({"documents": []}, {})
@@ -116,7 +121,7 @@ def run_judge(ai, cache: Path, context: dict, cached_judge, cached_meta, cached_
         return cached_judge, cached_meta
     judge, meta = ai.judge(context)
     data = json.loads(cache.read_text(encoding="utf-8"))
-    data.update(judge=judge, judge_meta=meta, judge_context=context)
+    data.update(judge=judge, judge_meta=meta, judge_context=context, judge_version=getattr(ai, "judge_version", None))
     cache.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return judge, meta
 
