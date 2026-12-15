@@ -76,6 +76,16 @@ python -m evals.run_eval --replay evals/results/<日時>-claude.json   # 保存�
 目標値は発見段階で決めたもの(抽出95%、不備の再現率95%・適合率80%、推奨一致90%、金額一致98%、重大エラー0件)です。
 根拠の正しさのLLM採点は、まだ入れていません(検証段階で追加する予定)。
 
+### GitHub Actions で回す
+
+`.github/workflows/eval.yml` が、Claude での評価を GitHub 上で回します。
+最初に一度だけ、リポジトリの Settings > Secrets and variables > Actions で `ANTHROPIC_API_KEY` を登録してください(費用はそのキーにかかります)。
+
+- `app/`、`data/`、`evals/run_eval.py` などを変えるコミットを push すると回ります。回したくないときはコミットメッセージに `[skip eval]` を入れます。
+- このファイルが main にあれば、Actions 画面の「Run workflow」から手でも回せます(一部の請求だけも可)。
+- 結果は実行画面の Summary に出て、`report.md` と全出力の JSON は成果物(artifact)として30日残ります。
+- プルリクエストでは動きません。
+
 ## 5. ファイルの構成
 
 ```

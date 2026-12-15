@@ -1,0 +1,87 @@
+# Claude で評価(evals/run_eval.py)を回し、レポートと全出力を成果物(artifact)として残す。
+#
+# 動くとき:
+#   - アプリ・データ・評価スクリプト・このファイルを変えるコミットを push したとき
+#     (コミットメッセージに [skip eval] を入れると回さない)
+#   - Actions 画面の「Run workflow」から手で動かしたとき(このファイルが main にある場合)
+# 必要なもの: リポジトリの Settings > Secrets and variables > Actions に ANTHROPIC_API_KEY。
+# 費用はそのキーにかかる。プルリクエストでは動かない(他人のコードにキーを渡さないため)。
+name: eval
+
+on:
+  push:
+    paths:
+      - "app/**"
+      - "data/**"
+      - "evals/run_eval.py"
+      - "requirements.txt"
+      - ".github/workflows/eval.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "一部の請求だけ(例: C013 C021)。空なら30件すべて"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    if: ${{ !contains(github.event.head_commit.message || '', '[skip eval]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AI_MODE: claude
+      AI_WORKERS: "4"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: APIキーが登録されているか確かめる
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY が登録されていません。Settings > Secrets and variables > Actions に登録してください。"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: 依存パッケージを入れる
+        run: pip install -r requirements.txt
+
+      - name: リポジトリに入っている前回の結果を消す(今回の結果と混ざらないように)
+        run: rm -f evals/report.md evals/results/*.json
+
+      - name: Claude で評価する
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            python -m evals.run_eval --mode claude --only $ONLY
+          else
+            python -m evals.run_eval --mode claude
+          fi
+
+      - name: レポートを実行結果の画面に出す
+        if: always()
+        run: |
+          if [ -f evals/report.md ]; then cat evals/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: レポートと全出力を残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ github.run_number }}
+          path: |
+            evals/report.md
+            evals/results/*-claude.json
+          if-no-files-found: warn
+          retention-days: 30
