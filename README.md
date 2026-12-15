@@ -111,6 +111,8 @@ evals/
   run_eval.py  評価スクリプト
   report.md    最新の評価レポート
 docs/
+  FDE計画.md   FDE計画(Claude Docの書き出し)
+  discovery/   発見段階の成果物(目次は discovery/README.md)
   試用メモ.md  査定担当役の試用を書き留める用紙
 ```
 

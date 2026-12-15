@@ -1,0 +1,49 @@
+# 評価指標の目標値(練習用の仮置き)。説明は 06-evals.md。
+# code_key は evals/run_eval.py で測っている項目(TARGETS のキー、または重大エラーの集計名)。null はスクリプトでは測っていない。
+metrics:
+  - aspect: 書類読み取り
+    metric: 必須項目の抽出正解率(項目単位)
+    target: {min_rate: 0.95}
+    scoring: 正解との照合(日付・金額は完全一致、傷病名・手術名は表記ゆれを許容)
+    code_key: 抽出正解率
+  - aspect: 不備チェック
+    metric: 不備のある案件を見つけた割合(再現率)
+    target: {min_rate: 0.95}
+    scoring: 正解の不備リストとの照合
+    code_key: 不備の再現率
+  - aspect: 不備チェック
+    metric: 指摘した不備が本当に不備だった割合(適合率)
+    target: {min_rate: 0.80}
+    scoring: 正解の不備リストとの照合
+    code_key: 不備の適合率
+  - aspect: 査定支援
+    metric: 推奨(支払・要確認)と正解の一致率
+    target: {min_rate: 0.90}
+    scoring: 合否判定
+    code_key: 推奨の一致率
+  - aspect: 査定支援
+    metric: 支払金額の一致率
+    target: {min_rate: 0.98}
+    scoring: 完全一致(外れは日数か手術区分の読み違い)
+    code_key: 金額の一致率
+  - aspect: 根拠
+    metric: 示した根拠(書類の項目・約款条項)が正しい割合
+    target: {min_rate: 0.90}
+    scoring: LLM採点。最初の20件は人も採点して一致度を確認
+    code_key: null
+  - aspect: 重大エラー
+    metric: 謝絶相当の案件を「支払」と推奨した件数
+    target: {max_count: 0}
+    scoring: 合否判定。全件を人が個別に確認
+    code_key: crit_pay
+  - aspect: 重大エラー
+    metric: 支払相当の案件を謝絶側に倒した件数(理由のない「要確認」を含む)
+    target: {max_count: 0}
+    scoring: 合否判定。全件を人が個別に確認
+    code_key: null
+  - aspect: 業務効果
+    metric: 1件あたりの判断時間
+    target: {max_ratio_to_manual: 0.5}   # 手作業の半分以下
+    scoring: 手作業5件とデモ使用時の時間を計測
+    code_key: null
+golden_set: data/synthetic/golden.json   # ゴールデンセットの正解(30件)
