@@ -407,6 +407,9 @@ async function route() {
   } catch (e) { main.innerHTML = `<div class="alert">${esc(e.message)}</div>`; }
 }
 
+// 画面の案を切り替えるリンク。今見ている画面(#以降)を保ったまま移る。
+document.querySelectorAll("[data-ui]").forEach((a) => (a.onclick = () => (a.href = a.getAttribute("href").split("#")[0] + location.hash)));
+
 (async function init() {
   CONFIG = await api("/api/config");
   $("#mode").textContent = CONFIG.mode === "mock" ? "モック(AIを呼ばない)" : `Claude: ${CONFIG.model}`;
