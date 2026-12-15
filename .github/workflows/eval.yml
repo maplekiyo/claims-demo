@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "一部の請求だけ(例: C013 C021)。空なら30件すべて"
+        description: "一部の請求だけ(例: C013 C021)。空なら50件すべて"
         required: false
         default: ""
 

@@ -1,0 +1,19 @@
+{
+  "policy_no": "P-100132",
+  "claimant_name": "福田 剛",
+  "admission_date": "2026-09-14",
+  "discharge_date": "2026-09-21",
+  "illness_name": "急性胆嚢炎",
+  "surgeries": [
+    {
+      "name": "腹腔鏡下胆嚢摘出術",
+      "date": "2026-09-15"
+    }
+  ],
+  "claim_id": "C032",
+  "title": "薄くかすれたコピー(胆嚢炎で8日入院し手術)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

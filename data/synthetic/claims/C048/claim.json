@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100148",
+  "claimant_name": "石田 涼子",
+  "admission_date": "2026-10-26",
+  "discharge_date": "2026-11-02",
+  "illness_name": "卵巣嚢腫",
+  "surgeries": [],
+  "claim_id": "C048",
+  "title": "請求に手術の記載がないが、診断書には手術あり",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

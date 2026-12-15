@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100135",
+  "claimant_name": "藤原 学",
+  "admission_date": "2026-10-13",
+  "discharge_date": "2026-10-15",
+  "illness_name": "大腸ポリープの疑い",
+  "surgeries": [],
+  "claim_id": "C035",
+  "title": "ぼやけて傾いた診断書(検査のための入院)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

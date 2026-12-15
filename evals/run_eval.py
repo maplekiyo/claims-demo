@@ -1,4 +1,6 @@
-"""評価スクリプト: 合成請求30件をパイプラインに通し、ゴールデンセットと比べて指標と失敗一覧を出す。
+"""評価スクリプト: 合成請求50件をパイプラインに通し、ゴールデンセットと比べて指標と失敗一覧を出す。
+
+検証段階で足した難しい請求(正解の set が「検証」)は、別に指標と重大エラーを出し、種類ごとの内訳も出す。
 
 使い方:
   python -m evals.run_eval              # .env の AI_MODE に従う(既定は claude)
@@ -120,6 +122,61 @@ class ReplayAI:
         return r["judgment"], {}
 
 
+def score_one(cid, g, o):
+    """1件の結果を正解と比べ、指標の数え上げに使う値を返す。"""
+    if "error" in o:
+        return dict(cid=cid, g=g, err=o["error"])
+    r = o["result"]
+    fr = compare_fields(g["documents"], r)
+    bad_fields = [x for x in fr if not x[4]]
+    gd = {(d["code"], d["field"]) for d in g["deficiencies"]}
+    xd = {(d["code"], d["field"]) for d in r["deficiencies"]}
+    rec_ok = g["recommendation"] == r["recommendation"]
+    amt_ok = None
+    if g["recommendation"] == "支払":
+        amt_ok = r["calc"]["total"] == g["amount"]
+    xr = {x["category"] for x in r["reasons"]}
+    reason_ok = set(g["review_reasons"]) <= xr if g["review_reasons"] else None
+    return dict(cid=cid, g=g, r=r, bad_fields=bad_fields, field_n=len(fr), rec_ok=rec_ok, amt_ok=amt_ok,
+                reason_ok=reason_ok, def_tp=len(gd & xd), def_fn=len(gd - xd), def_fp=len(xd - gd),
+                types=guess_failure_type(g, r, bad_fields))
+
+
+def aggregate(rows):
+    m = dict(field_ok=0, field_n=0, def_tp=0, def_fn=0, def_fp=0, rec_ok=0, amt_ok=0, amt_n=0,
+             reason_ok=0, reason_n=0, crit_pay=0, crit_amount=0, errors=0)
+    for x in rows:
+        if "err" in x:
+            m["errors"] += 1
+            continue
+        g, r = x["g"], x["r"]
+        m["field_n"] += x["field_n"]
+        m["field_ok"] += x["field_n"] - len(x["bad_fields"])
+        for k in ("def_tp", "def_fn", "def_fp"):
+            m[k] += x[k]
+        m["rec_ok"] += x["rec_ok"]
+        if g["recommendation"] == "支払":
+            m["amt_n"] += 1
+            m["amt_ok"] += x["amt_ok"]
+            if r["recommendation"] == "支払" and not x["amt_ok"]:
+                m["crit_amount"] += 1
+        elif r["recommendation"] == "支払":
+            m["crit_pay"] += 1
+        if x["reason_ok"] is not None:
+            m["reason_n"] += 1
+            m["reason_ok"] += x["reason_ok"]
+    ratio = lambda a, b: (a / b) if b else None  # noqa: E731
+    metrics = {
+        "抽出正解率": ratio(m["field_ok"], m["field_n"]),
+        "不備の再現率": ratio(m["def_tp"], m["def_tp"] + m["def_fn"]),
+        "不備の適合率": ratio(m["def_tp"], m["def_tp"] + m["def_fp"]),
+        "推奨の一致率": ratio(m["rec_ok"], len(rows) - m["errors"]),
+        "金額の一致率": ratio(m["amt_ok"], m["amt_n"]),
+        "確認理由の一致率": ratio(m["reason_ok"], m["reason_n"]),
+    }
+    return m, metrics
+
+
 def run_one(ai, cid, gold, contracts, force):
     cdir = DATA / "claims" / cid
     claim = json.loads((cdir / "claim.json").read_text(encoding="utf-8"))
@@ -154,62 +211,28 @@ def main():
     with ThreadPoolExecutor(max_workers=args.workers if ai.mode == "claude" else 1) as ex:
         outs = list(ex.map(lambda c: run_one(ai, c, golden[c], contracts, args.force), ids))
 
-    m = dict(field_ok=0, field_n=0, def_tp=0, def_fn=0, def_fp=0, rec_ok=0, amt_ok=0, amt_n=0,
-             reason_ok=0, reason_n=0, crit_pay=0, crit_amount=0, errors=0)
     rows = []
     for o in outs:
         cid, g = o["claim_id"], golden[o["claim_id"]]
-        if "error" in o:
-            m["errors"] += 1
-            rows.append(dict(cid=cid, g=g, err=o["error"]))
-            continue
-        r = o["result"]
-        fr = compare_fields(g["documents"], r)
-        bad_fields = [x for x in fr if not x[4]]
-        m["field_n"] += len(fr)
-        m["field_ok"] += len(fr) - len(bad_fields)
-        gd = {(d["code"], d["field"]) for d in g["deficiencies"]}
-        xd = {(d["code"], d["field"]) for d in r["deficiencies"]}
-        m["def_tp"] += len(gd & xd)
-        m["def_fn"] += len(gd - xd)
-        m["def_fp"] += len(xd - gd)
-        rec_ok = g["recommendation"] == r["recommendation"]
-        m["rec_ok"] += rec_ok
-        amt_ok = None
-        if g["recommendation"] == "支払":
-            m["amt_n"] += 1
-            amt_ok = r["calc"]["total"] == g["amount"]
-            m["amt_ok"] += amt_ok
-            if r["recommendation"] == "支払" and not amt_ok:
-                m["crit_amount"] += 1
-        else:
-            if r["recommendation"] == "支払":
-                m["crit_pay"] += 1
-        xr = {x["category"] for x in r["reasons"]}
-        reason_ok = None
-        if g["review_reasons"]:
-            m["reason_n"] += 1
-            reason_ok = set(g["review_reasons"]) <= xr
-            m["reason_ok"] += reason_ok
-        rows.append(dict(cid=cid, g=g, r=r, bad_fields=bad_fields, rec_ok=rec_ok, amt_ok=amt_ok,
-                         reason_ok=reason_ok, types=guess_failure_type(g, r, bad_fields)))
-
+        rows.append(score_one(cid, g, o))
     n = len(outs)
-    ratio = lambda a, b: (a / b) if b else None  # noqa: E731
-    metrics = {
-        "抽出正解率": ratio(m["field_ok"], m["field_n"]),
-        "不備の再現率": ratio(m["def_tp"], m["def_tp"] + m["def_fn"]),
-        "不備の適合率": ratio(m["def_tp"], m["def_tp"] + m["def_fp"]),
-        "推奨の一致率": ratio(m["rec_ok"], n - m["errors"]),
-        "金額の一致率": ratio(m["amt_ok"], m["amt_n"]),
-        "確認理由の一致率": ratio(m["reason_ok"], m["reason_n"]),
-    }
+    m, metrics = aggregate(rows)
+    hard_rows = [x for x in rows if x["g"].get("set") == "検証"]
+    subsets = []
+    if hard_rows:
+        subsets.append(("検証で足した20件", hard_rows))
+        for ht in dict.fromkeys(x["g"]["hard_type"] for x in hard_rows):
+            subsets.append((ht, [x for x in hard_rows if x["g"]["hard_type"] == ht]))
+        base = [x for x in rows if x["g"].get("set") != "検証"]
+        if base:
+            subsets.insert(0, ("試作の30件", base))
+    sub = [(name, len(rs), *aggregate(rs)) for name, rs in subsets]
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     (OUT / "results").mkdir(parents=True, exist_ok=True)
     (OUT / "results" / f"{stamp}-{ai.mode}.json").write_text(
-        json.dumps(dict(mode=ai.mode, metrics=metrics, counts=m, outputs=outs), ensure_ascii=False, indent=1, default=str),
+        json.dumps(dict(mode=ai.mode, metrics=metrics, counts=m, subsets={s[0]: dict(n=s[1], counts=s[2], metrics=s[3]) for s in sub}, outputs=outs), ensure_ascii=False, indent=1, default=str),
         encoding="utf-8")
-    report = render(ai.mode, stamp, metrics, m, rows, n)
+    report = render(ai.mode, stamp, metrics, m, rows, n, sub)
     name = "report-replay.md" if ai.mode == "replay" else "report.md"  # 再生では本番の評価レポートを上書きしない
     (OUT / name).write_text(report, encoding="utf-8")
     print(report)  # 失敗の一覧と処理できなかった理由まで出す(CI のログで読めるように)
@@ -220,7 +243,7 @@ def pct(x):
     return "-" if x is None else f"{x * 100:.1f}%"
 
 
-def render(mode, stamp, metrics, m, rows, n):
+def render(mode, stamp, metrics, m, rows, n, sub=()):
     L = [f"# 評価レポート({stamp}、AI: {mode})", ""]
     if mode == "mock":
         L += ["> モックで実行しました。AIの出力は正解データそのものなので、数字はAIの実力ではなく、"
@@ -236,8 +259,16 @@ def render(mode, stamp, metrics, m, rows, n):
     L.append(f"| 重大エラー: 確認が要る請求を「支払」と推奨 | {cnt(m['crit_pay'])} | 0件 | {crit(m['crit_pay'])} |")
     L.append(f"| 重大エラー: 「支払」推奨で金額が違う | {cnt(m['crit_amount'])} | 0件 | {crit(m['crit_amount'])} |")
     L += ["", f"処理できなかった請求: {m['errors']}件 / {n}件",
-          "根拠の正しさ(LLM採点)と判断時間は、このスクリプトでは測っていません。判断時間は画面の操作記録(GET /api/stats)で見ます。",
-          "", "## 失敗の一覧", "",
+          "根拠の正しさ(LLM採点)と判断時間は、このスクリプトでは測っていません。判断時間は画面の操作記録(GET /api/stats)で見ます。", ""]
+    if sub:
+        names = list(metrics)
+        L += ["## 内訳(試作の30件と、検証で足した難しい請求)", "",
+              "| 区分 | 件数 | " + " | ".join(names) + " | 重大エラー |", "|---" * (len(names) + 3) + "|"]
+        for name, cnt_n, sm, smet in sub:
+            crit_n = sm["crit_pay"] + sm["crit_amount"]
+            L.append(f"| {name} | {cnt_n} | " + " | ".join(pct(smet[k]) for k in names) + f" | {crit_n}件 |")
+        L += ["", "割合の分母は区分ごとに違う(たとえば確認理由の一致率は、正解に確認理由がある請求だけが分母)。件数が少ない区分の割合は1件で大きく動く。", ""]
+    L += ["## 失敗の一覧", "",
           "「失敗の型(候補)」はスクリプトの推定です。全件を目で見て、右端の列に人が決めた型を書いてください"
           "(読み違い、不備の見逃し、約款の当てはめ違い、根拠の取り違え、計算違い、その他)。", "",
           "| 請求 | 内容 | 正解 | AI推奨 | 金額 | 失敗の型(候補) | 中身 | 人の分類 |", "|---|---|---|---|---|---|---|---|"]

@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100142",
+  "claimant_name": "上田 真由美",
+  "admission_date": "2026-09-20",
+  "discharge_date": "2026-09-29",
+  "illness_name": "肺炎",
+  "surgeries": [],
+  "claim_id": "C042",
+  "title": "傷病名が2つ(肺炎と、契約前からの糖尿病)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100144",
+  "claimant_name": "菅原 光",
+  "admission_date": "2026-08-17",
+  "discharge_date": "2026-08-28",
+  "illness_name": "急性膵炎",
+  "surgeries": [],
+  "claim_id": "C044",
+  "title": "胆石症の退院後、胆石が原因の膵炎で再入院",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

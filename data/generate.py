@@ -1,4 +1,4 @@
-"""合成データ(架空約款の契約、請求30件、書類画像、正解)を作る。
+"""合成データ(架空約款の契約、請求50件、書類画像、正解)を作る。
 
 使い方:  python data/generate.py
 出力:    data/synthetic/ 以下
@@ -8,6 +8,7 @@
   golden.json            正解(書類の読み取り値、不備、推奨、支払額、要確認の理由)
 
 人物・病院・契約はすべて架空。画像には「合成データ(架空)」の透かしを入れる。
+検証段階で足した請求の一部は、シナリオの image の指定で画像を読みにくくする(ぼかし、薄さ、傾き、ノイズ、影、粗い画質)。
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scenarios import S  # noqa: E402
@@ -75,11 +76,40 @@ def watermark(img):
     img.paste(layer, (0, 0), layer)
 
 
-def finish(img, path, rng):
+def degrade(img, fx, seed):
+    """読みにくい画像にする。乱数は請求ごとに別にして、ほかの請求の画像を変えない。"""
+    r = random.Random(seed)
+    if "contrast" in fx:
+        img = ImageEnhance.Contrast(img).enhance(fx["contrast"])
+    if "brightness" in fx:
+        img = ImageEnhance.Brightness(img).enhance(fx["brightness"])
+    if "shadow" in fx:  # 左上から右下へ暗くなる影(撮影時の手の影のような)
+        w, h = img.size
+        mask = Image.linear_gradient("L").rotate(-45, expand=False).resize((w, h))
+        dark = Image.new("RGB", (w, h), (60, 55, 50))
+        img = Image.composite(dark, img, mask.point(lambda v: int(v * fx["shadow"])))
+    if "blur" in fx:
+        img = img.filter(ImageFilter.GaussianBlur(fx["blur"]))
+    if "noise" in fx:
+        px = img.load()
+        w, h = img.size
+        for _ in range(w * h // 12):
+            x, y = r.randrange(w), r.randrange(h)
+            v = r.randint(-fx["noise"], fx["noise"])
+            p = px[x, y]
+            px[x, y] = tuple(max(0, min(255, c + v)) for c in p)
+    if "angle" in fx:
+        img = img.rotate(fx["angle"], fillcolor=(235, 235, 230), resample=Image.BICUBIC, expand=True)
+    return img
+
+
+def finish(img, path, rng, fx=None, seed=None):
     watermark(img)
     angle = rng.uniform(-0.8, 0.8)  # 撮影したような少しの傾き
     img = img.convert("RGB").rotate(angle, fillcolor="white", resample=Image.BICUBIC)
-    img.save(path, "JPEG", quality=85)
+    if fx:
+        img = degrade(img, fx, seed)
+    img.save(path, "JPEG", quality=(fx or {}).get("quality", 85))
 
 
 def table(d, x, y, rows, label_w=300, w=1040, row_h=70, f=None):
@@ -93,7 +123,7 @@ def table(d, x, y, rows, label_w=300, w=1040, row_h=70, f=None):
     return y
 
 
-def render_diagnosis(dg, path, rng):
+def render_diagnosis(dg, path, rng, fx=None, seed=None):
     img = Image.new("RGBA", (W, HGT), "white")
     d = ImageDraw.Draw(img)
     wk = dg.get("wareki")
@@ -144,10 +174,10 @@ def render_diagnosis(dg, path, rng):
         ("所在地", "みどり野市中央1-2-3(架空)"),
         ("医師氏名", dg.get("doctor_name") or ""),
     ])
-    finish(img, path, rng)
+    finish(img, path, rng, fx, seed)
 
 
-def render_receipt(r, path, rng):
+def render_receipt(r, path, rng, fx=None, seed=None):
     img = Image.new("RGBA", (W, 1100), "white")
     d = ImageDraw.Draw(img)
     d.text((W // 2, 90), "診療費 領収書", font=font(52), fill="black", anchor="mm")
@@ -165,10 +195,10 @@ def render_receipt(r, path, rng):
     d.text((100, y), r["hospital_name"], font=font(36), fill="black")
     d.ellipse([900, y - 30, 1060, y + 130], outline=(200, 40, 40), width=5)
     d.text((980, y + 50), "領収印", font=font(30), fill=(200, 40, 40), anchor="mm")
-    finish(img, path, rng)
+    finish(img, path, rng, fx, seed)
 
 
-def render_other(o, path, rng):
+def render_other(o, path, rng, fx=None, seed=None):
     img = Image.new("RGBA", (W, 1100), "white")
     d = ImageDraw.Draw(img)
     d.text((W // 2, 90), o["kind"], font=font(52), fill="black", anchor="mm")
@@ -181,7 +211,7 @@ def render_other(o, path, rng):
     d.text((100, y), "処方", font=font(34), fill="black")
     for i, line in enumerate(o["lines"]):
         d.text((120, y + 60 + i * 50), f"{i + 1}. {line}", font=font(28), fill=(20, 20, 90))
-    finish(img, path, rng)
+    finish(img, path, rng, fx, seed)
 
 
 def truth_diagnosis(dg):
@@ -205,14 +235,15 @@ def main():
         cdir = OUT / "claims" / cid
         cdir.mkdir()
         p = sc["policy"]
+        fx = sc.get("image") or {}
         contracts[p["policy_no"]] = p
         files, truth_docs = [], []
         if sc.get("diagnosis"):
-            render_diagnosis(sc["diagnosis"], cdir / "diagnosis.jpg", rng)
+            render_diagnosis(sc["diagnosis"], cdir / "diagnosis.jpg", rng, fx.get("diagnosis"), f"{cid}-diagnosis")
             files.append("diagnosis.jpg")
             truth_docs.append(dict(file="diagnosis.jpg", doc_type="診断書", fields=truth_diagnosis(sc["diagnosis"])))
         if sc.get("receipt"):
-            render_receipt(sc["receipt"], cdir / "receipt.jpg", rng)
+            render_receipt(sc["receipt"], cdir / "receipt.jpg", rng, fx.get("receipt"), f"{cid}-receipt")
             files.append("receipt.jpg")
             r = dict(sc["receipt"])
             truth_docs.append(dict(file="receipt.jpg", doc_type="領収書", fields=r))
@@ -232,7 +263,13 @@ def main():
     cats = {}
     for g in golden.values():
         cats[g["category"]] = cats.get(g["category"], 0) + 1
+    hard = {}
+    for g in golden.values():
+        if g.get("hard_type"):
+            hard[g["hard_type"]] = hard.get(g["hard_type"], 0) + 1
     print(f"{len(golden)}件を作成: {cats} -> {OUT}")
+    if hard:
+        print(f"うち検証で足した難しい請求 {sum(hard.values())}件: {hard}")
 
 
 if __name__ == "__main__":
