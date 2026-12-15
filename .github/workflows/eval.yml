@@ -7,8 +7,9 @@
 #
 # 認証(どちらか一方):
 #   1. 一時トークン(Workload Identity Federation、おすすめ): リポジトリにキーを置かない。
-#      Claude Console の Workload identity で GitHub Actions との連携を作り、
-#      Settings > Secrets and variables > Actions の「Variables」に次を登録する。
+#      Claude Console の Workload identity で作った GitHub Actions との連携のIDを、下の env に既定値として書いてある
+#      (秘密情報ではなく、連携はこのリポジトリからの実行にしか一時トークンを出さない)。
+#      別の連携を使うときは Settings > Secrets and variables > Actions の「Variables」に次を登録すると、そちらが優先される。
 #        ANTHROPIC_FEDERATION_RULE_ID   (fdrl_...)
 #        ANTHROPIC_ORGANIZATION_ID      (組織のID)
 #        ANTHROPIC_SERVICE_ACCOUNT_ID   (svac_...)
@@ -52,10 +53,10 @@ jobs:
       AI_WORKERS: "4"
       # 評価に使うモデル。費用を抑えるため既定は Haiku。Variables の CLAIMS_AI_MODEL で変えられる(例: claude-opus-5-5)
       CLAIMS_AI_MODEL: ${{ vars.CLAIMS_AI_MODEL || 'claude-haiku-5-5' }}
-      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID || 'fdrl_011f6L42pkkSnph6YzsbmndA' }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID || '9f296e63-ab7b-402d-912d-36077608ecb2' }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID || 'svac_01N8zgot1wTJMT5snDMXho7G' }}
+      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || 'wrkspc_01PBJ1zzM6fzzSNW3x81gLmT' }}
       ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-oidc-token
     steps:
       - uses: actions/checkout@v4
