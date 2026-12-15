@@ -24,41 +24,33 @@ MODEL = os.environ.get("CLAIMS_AI_MODEL", "claude-opus-5-5")
 EFFORT = os.environ.get("CLAIMS_AI_EFFORT", "medium")
 
 NS = {"anyOf": [{"type": "string"}, {"type": "null"}]}
-
-
-def F():  # 読み取った値と、その根拠になった書類上の文字
-    return {
-        "type": "object",
-        "properties": {"value": NS, "source_text": NS},
-        "required": ["value", "source_text"],
-        "additionalProperties": False,
-    }
-
+# 読み取り用のスキーマは小さく保つ。構造化出力には、null を許す項目(anyOf / 型の配列)は16個まで、
+# 文法全体の大きさにも上限がある。そのため
+# - 「記載なし」は null ではなく空文字で表す
+# - 項目ごとのオブジェクトをやめ、{field, value, source_text} の配列にまとめる
+# 受け取った後で _normalize_read が、従来の {項目: {value, source_text}} の形と None に戻す。
+S = {"type": "string"}
 
 DIAG_FIELDS = ["patient_name", "birth_date", "illness_name", "onset_date", "first_visit_date", "admission_date",
                "discharge_date", "admission_purpose", "clinical_notes", "hospital_name", "doctor_name", "issue_date"]
 RECEIPT_FIELDS = ["patient_name", "hospital_name", "period_from", "period_to", "care_type", "amount", "issue_date"]
+ALL_FIELDS = list(dict.fromkeys(DIAG_FIELDS + RECEIPT_FIELDS))
 
-
-def _obj(fields, extra=None):
-    props = {k: F() for k in fields}
-    if extra:
-        props.update(extra)
-    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
-
+FIELD_ITEM = {
+    "type": "object",
+    "properties": {"field": {"type": "string", "enum": ALL_FIELDS}, "value": S, "source_text": S},
+    "required": ["field", "value", "source_text"],
+    "additionalProperties": False,
+}
 
 SURGERY = {
     "type": "object",
     "properties": {
-        "name": F(), "date": F(),
-        "setting": {
-            "type": "object",
-            "properties": {"value": {"anyOf": [{"type": "string", "enum": ["入院中", "外来", "不明"]}, {"type": "null"}]},
-                           "source_text": NS},
-            "required": ["value", "source_text"], "additionalProperties": False,
-        },
+        "name": S, "name_source": S,
+        "date": S, "date_source": S,
+        "setting": {"type": "string", "enum": ["入院中", "外来", "不明", ""]}, "setting_source": S,
     },
-    "required": ["name", "date", "setting"],
+    "required": ["name", "name_source", "date", "date_source", "setting", "setting_source"],
     "additionalProperties": False,
 }
 
@@ -70,15 +62,14 @@ READ_SCHEMA = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "file": {"type": "string"},
+                    "file": S,
                     "doc_type": {"type": "string", "enum": ["診断書", "領収書", "その他"]},
-                    "doc_title": NS,
-                    "legibility_notes": {"type": "array", "items": {"type": "string"}},
-                    "diagnosis": {"anyOf": [_obj(DIAG_FIELDS, {"surgeries": {"type": "array", "items": SURGERY}}),
-                                            {"type": "null"}]},
-                    "receipt": {"anyOf": [_obj(RECEIPT_FIELDS), {"type": "null"}]},
+                    "doc_title": S,
+                    "legibility_notes": {"type": "array", "items": S},
+                    "fields": {"type": "array", "items": FIELD_ITEM},
+                    "surgeries": {"type": "array", "items": SURGERY},
                 },
-                "required": ["file", "doc_type", "doc_title", "legibility_notes", "diagnosis", "receipt"],
+                "required": ["file", "doc_type", "doc_title", "legibility_notes", "fields", "surgeries"],
                 "additionalProperties": False,
             },
         }
@@ -91,15 +82,20 @@ READ_PROMPT = """あなたは生命保険の給付金請求の受付で、添付
 添付された各ファイルについて、書類の種類を判定し、書かれている項目を読み取ってください。
 
 ルール:
-- 書類に書かれていることだけを読む。推測で補わない。空欄・記載なしの項目は value と source_text を null にする。
+- 書類に書かれていることだけを読む。推測で補わない。空欄・記載なしの項目は value と source_text を空文字("")にする。
 - source_text には、その値の根拠として書類に印字されている文字をそのまま書き写す(和暦なら和暦のまま)。
 - 日付の value は YYYY-MM-DD に直す(令和1年=2019年)。金額の value は数字だけ(カンマや「円」を除く)。
 - 氏名は姓と名の間に半角スペースを1つ入れ、「様」などの敬称は除く。
 - doc_type は「診断書」(入院・手術証明書を含む)、「領収書」(診療費の領収書・明細)、「その他」のいずれか。
-  診断書なら diagnosis を、領収書なら receipt を埋め、もう一方は null。その他なら両方 null。
-- 入院がない(外来のみ)診断書では admission_date、discharge_date、admission_purpose を null にする。
-- 手術欄の setting は、入院中の手術なら「入院中」、外来の手術なら「外来」、どちらとも読めない記載なら「不明」。
-  手術がなければ surgeries は空の配列。
+- fields には、読み取った項目を {field, value, source_text} で1項目1つずつ入れる。同じ field を2回入れない。
+  診断書の項目: patient_name, birth_date, illness_name, onset_date, first_visit_date, admission_date,
+    discharge_date, admission_purpose, clinical_notes, hospital_name, doctor_name, issue_date
+  領収書の項目: patient_name, hospital_name, period_from, period_to, care_type, amount, issue_date
+  その他の書類では fields は空の配列。
+- 入院がない(外来のみ)診断書では admission_date、discharge_date、admission_purpose を空文字にする。
+- surgeries は診断書の手術欄。手術ごとに name・date・setting と、それぞれの根拠の文字(*_source)を入れる。
+  setting は、入院中の手術なら「入院中」、外来の手術なら「外来」、どちらとも読めない記載なら「不明」。
+  手術がない、または診断書でなければ surgeries は空の配列。
 - clinical_notes は経過・所見欄の文章を省略せずに写す。
 - 文字がかすれて読めない、欄が切れているなど、読み取りに不安がある点は legibility_notes に書く。
 - file には、各画像の直前に示したファイル名をそのまま入れる。"""
@@ -223,6 +219,40 @@ def _media_block(path: Path):
     return {"type": "image", "source": {"type": "base64", "media_type": mt, "data": data}}
 
 
+def _blank(x):
+    return None if not isinstance(x, str) or not x.strip() else x
+
+
+def _vs(value, source):
+    return {"value": _blank(value), "source_text": _blank(source)}
+
+
+def _normalize_read(data: dict) -> dict:
+    """読み取り結果を、パイプラインが受け取る従来の形に戻す:
+    diagnosis / receipt は {項目: {value, source_text}}(該当しない書類なら None)、記載なしは None。"""
+    docs = []
+    for d in data.get("documents", []):
+        got = {}
+        for f in d.get("fields", []):
+            if f.get("field") in ALL_FIELDS and f["field"] not in got:
+                got[f["field"]] = _vs(f.get("value"), f.get("source_text"))
+        empty = {"value": None, "source_text": None}
+        diagnosis = receipt = None
+        if d.get("doc_type") == "診断書":
+            diagnosis = {k: got.get(k, dict(empty)) for k in DIAG_FIELDS}
+            diagnosis["surgeries"] = [
+                dict(name=_vs(s.get("name"), s.get("name_source")),
+                     date=_vs(s.get("date"), s.get("date_source")),
+                     setting=_vs(s.get("setting"), s.get("setting_source")))
+                for s in d.get("surgeries", [])]
+        elif d.get("doc_type") == "領収書":
+            receipt = {k: got.get(k, dict(empty)) for k in RECEIPT_FIELDS}
+        docs.append(dict(file=d.get("file"), doc_type=d.get("doc_type"), doc_title=_blank(d.get("doc_title")),
+                         legibility_notes=[n for n in d.get("legibility_notes", []) if _blank(n)],
+                         diagnosis=diagnosis, receipt=receipt))
+    return {**data, "documents": docs}
+
+
 class ClaudeAI:
     mode = "claude"
 
@@ -232,7 +262,8 @@ class ClaudeAI:
             content.append({"type": "text", "text": f"ファイル名: {p.name}"})
             content.append(_media_block(p))
         content.append({"type": "text", "text": READ_PROMPT})
-        return _call(content, READ_SCHEMA)
+        data, meta = _call(content, READ_SCHEMA)
+        return _normalize_read(data), meta
 
     def judge(self, context: dict):
         content = [{"type": "text", "text": JUDGE_PROMPT.format(policy=policy.policy_text())},

@@ -199,8 +199,12 @@ def render(mode, stamp, metrics, m, rows, n):
     for k, v in metrics.items():
         t = TARGETS[k]
         L.append(f"| {k} | {pct(v)} | {pct(t)}以上 | {'-' if v is None else ('達成' if v >= t else '未達')} |")
-    L.append(f"| 重大エラー: 確認が要る請求を「支払」と推奨 | {m['crit_pay']}件 | 0件 | {'達成' if m['crit_pay'] == 0 else '未達'} |")
-    L.append(f"| 重大エラー: 「支払」推奨で金額が違う | {m['crit_amount']}件 | 0件 | {'達成' if m['crit_amount'] == 0 else '未達'} |")
+    # 1件も処理できていなければ、重大エラー0件は「確認できていない」だけなので判定しない。
+    processed = n - m["errors"]
+    crit = lambda c: "-" if processed == 0 else ("達成" if c == 0 else "未達")  # noqa: E731
+    cnt = lambda c: "-" if processed == 0 else f"{c}件"  # noqa: E731
+    L.append(f"| 重大エラー: 確認が要る請求を「支払」と推奨 | {cnt(m['crit_pay'])} | 0件 | {crit(m['crit_pay'])} |")
+    L.append(f"| 重大エラー: 「支払」推奨で金額が違う | {cnt(m['crit_amount'])} | 0件 | {crit(m['crit_amount'])} |")
     L += ["", f"処理できなかった請求: {m['errors']}件 / {n}件",
           "根拠の正しさ(LLM採点)と判断時間は、このスクリプトでは測っていません。判断時間は画面の操作記録(GET /api/stats)で見ます。",
           "", "## 失敗の一覧", "",
