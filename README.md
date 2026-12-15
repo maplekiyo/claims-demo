@@ -89,6 +89,7 @@ GitHub の一時トークンは約5分で切れるので、評価のあいだワ
 - `app/`、`data/`、`evals/run_eval.py` などを変えるコミットを push すると回ります。回したくないときはコミットメッセージに `[skip eval]` を入れます。
 - このファイルが main にあれば、Actions 画面の「Run workflow」から手でも回せます(一部の請求だけも可)。
 - 結果は実行画面の Summary に出て、`report.md` と全出力の JSON は成果物(artifact)として30日残ります。
+- 評価のモデルは、費用を抑えるため既定で Haiku 5.5(`claude-haiku-5-5`)です。Variables に `CLAIMS_AI_MODEL` を登録すると変えられます(例: `claude-opus-5-5`)。手元で回すときの既定は Opus 5.5 のままです。
 - プルリクエストでは動きません。
 
 ## 5. ファイルの構成

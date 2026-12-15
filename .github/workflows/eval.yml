@@ -50,6 +50,8 @@ jobs:
     env:
       AI_MODE: claude
       AI_WORKERS: "4"
+      # 評価に使うモデル。費用を抑えるため既定は Haiku。Variables の CLAIMS_AI_MODEL で変えられる(例: claude-opus-5-5)
+      CLAIMS_AI_MODEL: ${{ vars.CLAIMS_AI_MODEL || 'claude-haiku-5-5' }}
       ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
       ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
       ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}

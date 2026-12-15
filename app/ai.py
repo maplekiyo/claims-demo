@@ -23,6 +23,8 @@ from . import policy
 
 MODEL = os.environ.get("CLAIMS_AI_MODEL", "claude-opus-5-5")
 EFFORT = os.environ.get("CLAIMS_AI_EFFORT", "medium")
+# サーバー側のフォールバック(fallbacks="default")に対応するモデル
+FALLBACK_MODELS = {"claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5"}
 
 NS = {"anyOf": [{"type": "string"}, {"type": "null"}]}
 # 読み取り用のスキーマは小さく保つ。構造化出力には、null を許す項目(anyOf / 型の配列)は16個まで、
@@ -194,15 +196,18 @@ def _client():
 
 
 def _call(content, schema, max_tokens=16000):
-    """構造化出力で1回呼ぶ。拒否されたときはサーバー側のフォールバックに任せる。"""
+    """構造化出力で1回呼ぶ。対応モデルでは、拒否されたときサーバー側のフォールバックに任せる。"""
     t0 = time.time()
+    extra = {}
+    if MODEL in FALLBACK_MODELS:
+        # 拒否されたときにサーバー側で別モデルに切り替える(対応するモデルだけ。Haiku は非対応)
+        extra = dict(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
     resp = _client().beta.messages.create(
         model=MODEL,
         max_tokens=max_tokens,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
         output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": schema}},
         messages=[{"role": "user", "content": content}],
+        **extra,
     )
     meta = dict(model=resp.model, stop_reason=resp.stop_reason, seconds=round(time.time() - t0, 1),
                 input_tokens=resp.usage.input_tokens, output_tokens=resp.usage.output_tokens)
