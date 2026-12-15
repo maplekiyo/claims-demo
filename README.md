@@ -79,7 +79,12 @@ python -m evals.run_eval --replay evals/results/<日時>-claude.json   # 保存�
 ### GitHub Actions で回す
 
 `.github/workflows/eval.yml` が、Claude での評価を GitHub 上で回します。
-最初に一度だけ、リポジトリの Settings > Secrets and variables > Actions で `ANTHROPIC_API_KEY` を登録してください(費用はそのキーにかかります)。
+認証は、リポジトリにキーを置かない一時トークン方式(Workload Identity Federation)を使います。最初に一度だけ次を設定してください。
+
+1. Claude Console の Workload identity で「Connect workload」から GitHub Actions を選び、連携を作ります。対象はこのリポジトリのブランチへの push に絞ります(例: `repo:maplekiyo/claims-demo:ref:refs/heads/`)。
+2. 表示されたIDを、Settings > Secrets and variables > Actions の **Variables** に登録します: `ANTHROPIC_FEDERATION_RULE_ID`、`ANTHROPIC_ORGANIZATION_ID`、`ANTHROPIC_SERVICE_ACCOUNT_ID`(連携が複数のワークスペースにまたがるときは `ANTHROPIC_WORKSPACE_ID` も)。
+
+GitHub の一時トークンは約5分で切れるので、評価のあいだワークフローが2分おきに取り直します。Variables が空で、Secrets に `ANTHROPIC_API_KEY` があるときは、代わりにそのキーを使います。費用は連携先のワークスペース(またはキー)にかかります。
 
 - `app/`、`data/`、`evals/run_eval.py` などを変えるコミットを push すると回ります。回したくないときはコミットメッセージに `[skip eval]` を入れます。
 - このファイルが main にあれば、Actions 画面の「Run workflow」から手でも回せます(一部の請求だけも可)。
