@@ -99,11 +99,16 @@ def files_hash(files: list[Path]) -> str:
 # ------------------------------------------------------------------ AI呼び出し(キャッシュつき)
 def run_ai(ai, claim_id: str, files: list[Path], context_builder, force=False):
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    key = f"{claim_id}-{ai.mode}-{files_hash(files) if files else 'nofiles'}"
+    # 読み取りのプロンプトやモデルを変えたら別のキャッシュになるよう、版番号を鍵に入れる
+    ver = getattr(ai, "read_version", "")
+    key = f"{claim_id}-{ai.mode}{'-' + ver if ver else ''}-{files_hash(files) if files else 'nofiles'}"
     cache = CACHE_DIR / f"{key}.json"
     if cache.exists() and not force:
         cached = json.loads(cache.read_text(encoding="utf-8"))
         # 当てはめの入力が変わっていなければ当てはめもキャッシュを使う
+        # 当てはめのプロンプトが変わっていたら、当てはめはキャッシュを使わない
+        if cached.get("judge_version") != getattr(ai, "judge_version", None):
+            return cached["read"], cached["read_meta"], None, None, None, cache
         return cached["read"], cached["read_meta"], cached.get("judge"), cached.get("judge_meta"), cached.get(
             "judge_context"), cache
     read, read_meta = ai.read_documents(files) if files else ({"documents": []}, {})
@@ -116,9 +121,26 @@ def run_judge(ai, cache: Path, context: dict, cached_judge, cached_meta, cached_
         return cached_judge, cached_meta
     judge, meta = ai.judge(context)
     data = json.loads(cache.read_text(encoding="utf-8"))
-    data.update(judge=judge, judge_meta=meta, judge_context=context)
+    data.update(judge=judge, judge_meta=meta, judge_context=context, judge_version=getattr(ai, "judge_version", None))
     cache.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return judge, meta
+
+
+def match_previous(same_list: list, h: dict, i: int, n_prev: int):
+    """当てはめ結果から、前回入院 h に対する判断を探す。
+    AIは previous_illness に「脳梗塞(2026-03-02入院〜2026-05-05退院)」のように日付を添えて返すことがあるので、
+    完全一致だけでなく、傷病名で始まるものも同じ前回入院とみなす。
+    それでも見つからず、前回入院と判断の数が同じなら、並び順で対応させる。"""
+    name = norm_name(h["illness"])
+    exact = [x for x in same_list if norm_name(x.get("previous_illness") or "") == name]
+    if exact:
+        return exact[0]
+    prefix = [x for x in same_list if norm_name(x.get("previous_illness") or "").startswith(name)]
+    if len(prefix) == 1:
+        return prefix[0]
+    if len(same_list) == n_prev and i < len(same_list):
+        return same_list[i]
+    return None
 
 
 # ------------------------------------------------------------------ 本体
@@ -332,10 +354,18 @@ def process(claim: dict, contract: dict, files: list[Path], ai, edits: dict | No
     # 再入院の通算(第2条)
     used = 0
     same_list = judge.get("same_illness_as_previous") or []
-    for h in prev:
-        j = next((x for x in same_list if x.get("previous_illness") == h["illness"]), None)
+    for i, h in enumerate(prev):
+        j = match_previous(same_list, h, i, len(prev))
         jj = (j or {}).get("judgment", "不明確")
-        if jj == "同じ病気":
+        cur_name = norm_name(claim.get("illness_name") or "")
+        prev_name = norm_name(h["illness"])
+        # 「慢性心不全」と「心不全」のように一方が他方を含むなら同じ病名の言い方違いとみなす
+        names_related = not cur_name or cur_name in prev_name or prev_name in cur_name
+        if jj == "同じ病気" and not names_related:
+            # 安全策: 病名が違うのに AI が「同じ病気」と言い切ったときは、日数を通算せず人の確認に回す
+            reason("同じ病気の再入院か不明", f"前回({h['illness']}、{h['discharge']}退院)と今回({claim.get('illness_name')})で"
+                   f"病名が違うため、AIの「同じ病気」という判断を人が確認する。{(j or {}).get('reason') or ''}", "第2条")
+        elif jj == "同じ病気":
             used += h["days_paid"]
         elif jj == "不明確":
             reason("同じ病気の再入院か不明", f"前回({h['illness']}、{h['discharge']}退院)から180日以内の入院。"

@@ -1,0 +1,156 @@
+# Claude で評価(evals/run_eval.py)を回し、レポートと全出力を成果物(artifact)として残す。
+#
+# 動くとき:
+#   - アプリ・データ・評価スクリプト・このファイルを変えるコミットを push したとき
+#     (コミットメッセージに [skip eval] を入れると回さない)
+#   - Actions 画面の「Run workflow」から手で動かしたとき(このファイルが main にある場合)
+#
+# 認証(どちらか一方):
+#   1. 一時トークン(Workload Identity Federation、おすすめ): リポジトリにキーを置かない。
+#      Claude Console の Workload identity で作った GitHub Actions との連携のIDを、下の env に既定値として書いてある
+#      (秘密情報ではなく、連携はこのリポジトリからの実行にしか一時トークンを出さない)。
+#      別の連携を使うときは Settings > Secrets and variables > Actions の「Variables」に次を登録すると、そちらが優先される。
+#        ANTHROPIC_FEDERATION_RULE_ID   (fdrl_...)
+#        ANTHROPIC_ORGANIZATION_ID      (組織のID)
+#        ANTHROPIC_SERVICE_ACCOUNT_ID   (svac_...)
+#        ANTHROPIC_WORKSPACE_ID         (wrkspc_...、連携が複数のワークスペースにまたがるときだけ)
+#      実行中は GitHub の一時トークン(約5分で切れる)を2分おきに取り直す。
+#   2. APIキー: 「Secrets」に ANTHROPIC_API_KEY を登録する(Variables が空のときだけ使う)。
+# 費用は連携先のワークスペース、またはそのキーにかかる。
+# プルリクエストでは動かない(他人のコードに認証を渡さないため)。
+name: eval
+
+on:
+  push:
+    paths:
+      - "app/**"
+      - "data/**"
+      - "evals/run_eval.py"
+      - "requirements.txt"
+      - ".github/workflows/eval.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "一部の請求だけ(例: C013 C021)。空なら30件すべて"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write   # GitHub の一時トークン(OIDC)を受け取るため
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    if: ${{ !contains(github.event.head_commit.message || '', '[skip eval]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AI_MODE: claude
+      AI_WORKERS: "4"
+      # 評価に使うモデル。費用を抑えるため既定は Haiku。Variables の CLAIMS_AI_MODEL で変えられる(例: claude-opus-5-5)
+      CLAIMS_AI_MODEL: ${{ vars.CLAIMS_AI_MODEL || 'claude-haiku-5-5' }}
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID || 'fdrl_011f6L42pkkSnph6YzsbmndA' }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID || '9f296e63-ab7b-402d-912d-36077608ecb2' }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID || 'svac_01N8zgot1wTJMT5snDMXho7G' }}
+      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || 'wrkspc_01PBJ1zzM6fzzSNW3x81gLmT' }}
+      ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-oidc-token
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: リポジトリに入っている前回の結果を消す(今回の結果と混ざらないように)
+        run: rm -f evals/report.md evals/results/*.json
+
+      - name: 認証の設定があるか確かめる
+        env:
+          KEY_FALLBACK: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_FEDERATION_RULE_ID" ]; then
+            if [ -z "$ANTHROPIC_ORGANIZATION_ID" ]; then
+              echo "::error::Variables に ANTHROPIC_ORGANIZATION_ID がありません。"
+              exit 1
+            fi
+            echo "認証: 一時トークン(Workload Identity Federation)"
+          elif [ -n "$KEY_FALLBACK" ]; then
+            echo "認証: APIキー(Secrets の ANTHROPIC_API_KEY)"
+          else
+            echo "::error::認証の設定がありません。Variables に ANTHROPIC_FEDERATION_RULE_ID などを登録するか、Secrets に ANTHROPIC_API_KEY を登録してください。"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: 依存パッケージを入れる
+        run: pip install -r requirements.txt
+
+      - name: Claude で評価する
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+          KEY_FALLBACK: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # 空の変数も「設定あり」と見なされるので、使わないものは消しておく
+          for v in ANTHROPIC_SERVICE_ACCOUNT_ID ANTHROPIC_WORKSPACE_ID; do
+            if [ -z "${!v}" ]; then unset "$v"; fi
+          done
+          if [ -n "$ANTHROPIC_FEDERATION_RULE_ID" ]; then
+            # GitHub の一時トークンを取ってファイルに置く。SDK はトークン交換のたびにこのファイルを読む。
+            fetch_token() {
+              local resp tok
+              resp=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com") || return 1
+              tok=$(printf '%s' "$resp" | jq -r .value) || return 1
+              if [ -z "$tok" ] || [ "$tok" = null ]; then return 1; fi
+              printf '%s' "$tok" > "$ANTHROPIC_IDENTITY_TOKEN_FILE.new"
+              mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.new" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+            }
+            if ! fetch_token; then
+              echo "::error::GitHub の一時トークン(OIDC)を取れませんでした。"
+              exit 1
+            fi
+            # 約5分で切れるので、評価のあいだ2分おきに取り直す
+            ( while sleep 120; do fetch_token || echo "::warning::一時トークンの取り直しに失敗しました"; done ) &
+            REFRESH_PID=$!
+            trap 'kill $REFRESH_PID 2>/dev/null' EXIT
+          else
+            unset ANTHROPIC_FEDERATION_RULE_ID ANTHROPIC_ORGANIZATION_ID ANTHROPIC_IDENTITY_TOKEN_FILE
+            export ANTHROPIC_API_KEY="$KEY_FALLBACK"
+          fi
+          if [ -n "$ONLY" ]; then
+            python -m evals.run_eval --mode claude --only $ONLY
+          else
+            python -m evals.run_eval --mode claude
+          fi
+
+      - name: レポートを実行結果の画面に出す
+        if: always()
+        run: |
+          if [ -f evals/report.md ]; then cat evals/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: 全出力をログにも出す(成果物を取れない環境から読むため、gzip+base64)
+        if: always()
+        run: |
+          f=$(ls evals/results/*-claude.json 2>/dev/null | tail -1)
+          if [ -n "$f" ]; then
+            echo "::group::$f (gzip+base64)"
+            echo "-----BEGIN EVAL RESULTS-----"
+            gzip -9c "$f" | base64 -w 120
+            echo "-----END EVAL RESULTS-----"
+            echo "::endgroup::"
+          fi
+
+      - name: レポートと全出力を残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ github.run_number }}
+          path: |
+            evals/report.md
+            evals/results/*-claude.json
+          if-no-files-found: warn
+          retention-days: 30

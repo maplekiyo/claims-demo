@@ -58,7 +58,7 @@ uvicorn app.main:app --reload --port 8000
 合成データの中身(正常12件、不備8件、謝絶相当5件、判断困難5件)は一覧の右端に出ます。
 査定担当役が受付から確定まで1件通すのが、試作段階の完了条件の1つです。
 
-Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼びます。結果は `var/ai_cache/` に保存し、同じ書類なら2回目からは呼びません(「AIで確認し直す」で呼び直せます)。
+Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼びます。結果は `var/ai_cache/` に保存し、同じ書類なら2回目からは呼びません(「AIで確認し直す」で呼び直せます)。プロンプト、スキーマ、約款の文、モデル、effort のどれかを変えると、キャッシュは使われずに呼び直します。
 リクエストにはサーバー側のフォールバック(`fallbacks: "default"`)を付けています。Claudeが安全上の理由で応答を断った場合に、別のモデルで自動的にやり直す設定です。不要なら `app/ai.py` の `_call` から外してください。
 
 ## 4. 評価とエラー分析
@@ -67,6 +67,7 @@ Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼
 python -m evals.run_eval              # 30件をClaudeで処理して、正解と比べる
 python -m evals.run_eval --mode mock  # 無料。プログラムのロジックだけを確かめる(全指標100%になるはず)
 python -m evals.run_eval --only C014 C027 --force   # 一部をキャッシュを使わずにやり直す
+python -m evals.run_eval --replay evals/results/<日時>-claude.json   # 保存したAI出力でプログラム側の直しだけ確かめる(Claudeを呼ばない)
 ```
 
 結果は `evals/report.md`(指標と失敗一覧)と `evals/results/`(全出力のJSON)に出ます。
@@ -74,6 +75,22 @@ python -m evals.run_eval --only C014 C027 --force   # 一部をキャッシュ�
 右端の「人の分類」の列に失敗の型(読み違い、不備の見逃し、約款の当てはめ違い、根拠の取り違え、計算違い、その他)を書き込むことです。
 目標値は発見段階で決めたもの(抽出95%、不備の再現率95%・適合率80%、推奨一致90%、金額一致98%、重大エラー0件)です。
 根拠の正しさのLLM採点は、まだ入れていません(検証段階で追加する予定)。
+
+### GitHub Actions で回す
+
+`.github/workflows/eval.yml` が、Claude での評価を GitHub 上で回します。
+認証は、リポジトリにキーを置かない一時トークン方式(Workload Identity Federation)を使います。最初に一度だけ次を設定してください。
+
+1. Claude Console の Workload identity で「Connect workload」から GitHub Actions を選び、連携を作ります。対象はこのリポジトリのブランチへの push に絞ります(例: `repo:maplekiyo/claims-demo:ref:refs/heads/`)。
+2. 表示されたIDを `.github/workflows/eval.yml` の env に既定値として書きます(このリポジトリの連携のIDは記入済み。秘密情報ではありません)。別の連携を使うときは、Settings > Secrets and variables > Actions の **Variables** に `ANTHROPIC_FEDERATION_RULE_ID`、`ANTHROPIC_ORGANIZATION_ID`、`ANTHROPIC_SERVICE_ACCOUNT_ID`、`ANTHROPIC_WORKSPACE_ID` を登録すると、そちらが優先されます。
+
+GitHub の一時トークンは約5分で切れるので、評価のあいだワークフローが2分おきに取り直します。連携のIDを空にして Secrets に `ANTHROPIC_API_KEY` を登録すると、代わりにそのキーを使います。費用は連携先のワークスペース(またはキー)にかかります。
+
+- `app/`、`data/`、`evals/run_eval.py` などを変えるコミットを push すると回ります。回したくないときはコミットメッセージに `[skip eval]` を入れます。
+- このファイルが main にあれば、Actions 画面の「Run workflow」から手でも回せます(一部の請求だけも可)。
+- 結果は実行画面の Summary に出て、`report.md` と全出力の JSON は成果物(artifact)として30日残ります。
+- 評価のモデルは、費用を抑えるため既定で Haiku 5.5(`claude-haiku-5-5`)です。Variables に `CLAIMS_AI_MODEL` を登録すると変えられます(例: `claude-opus-5-5`)。手元で回すときの既定は Opus 5.5 のままです。
+- プルリクエストでは動きません。
 
 ## 5. ファイルの構成
 
