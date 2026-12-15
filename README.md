@@ -3,7 +3,7 @@
 OpenAIのFDEの進め方(発見 → 試作 → 検証 → 本番化 → 拡大)の「試作」段階の成果物です。
 受付 → 書類の読み取り → 不備チェック → 査定支援 → 人の確定、の一連の流れを画面で通せます。
 
-- データはすべて架空です(合成した契約30件、請求30件、診断書・領収書の画像、架空約款)。実在の人や病院の情報は入っていません。
+- データはすべて架空です(合成した契約50件、請求50件(試作の30件と、検証で足した難しい請求20件)、診断書・領収書の画像、架空約款)。実在の人や病院の情報は入っていません。
 - AIの推奨は「支払」か「要確認」の2つだけです。謝絶は人(査定担当が決め、査定責任者が承認)だけが決めます。
 - AIは添付の診断書・領収書だけを読みます。契約者がWebに入力した値はAIに渡さず、プログラムが書類の読み取り結果と照合します。
 - 日数・金額・日付の比較はプログラムが計算します。AIは計算しません。
@@ -40,7 +40,7 @@ APIキーがなくても、`.env` で `AI_MODE=mock` にすれば画面とロジ
 uvicorn app.main:app --reload --port 8000
 ```
 
-ブラウザで http://localhost:8000 を開きます。初回起動時に合成データ30件が「受付済」で入ります。
+ブラウザで http://localhost:8000 を開きます。初回起動時に合成データ50件が「受付済」で入ります。
 画面右上の「役割」で、受付担当・査定担当・査定責任者を切り替えます(ログインはありません)。
 
 ## 3. 試し方(ユーザーストーリーとの対応)
@@ -64,7 +64,7 @@ Claudeモードでは、1件ごとに読み取りと当てはめの2回APIを呼
 ## 4. 評価とエラー分析
 
 ```bash
-python -m evals.run_eval              # 30件をClaudeで処理して、正解と比べる
+python -m evals.run_eval              # 50件をClaudeで処理して、正解と比べる
 python -m evals.run_eval --mode mock  # 無料。プログラムのロジックだけを確かめる(全指標100%になるはず)
 python -m evals.run_eval --only C014 C027 --force   # 一部をキャッシュを使わずにやり直す
 python -m evals.run_eval --replay evals/results/<日時>-claude.json   # 保存したAI出力でプログラム側の直しだけ確かめる(Claudeを呼ばない)
@@ -104,7 +104,7 @@ app/
   db.py        SQLite(var/app.db)と添付ファイル(var/files/)
   static/      画面(HTML/CSS/JavaScript、ビルド不要)
 data/
-  scenarios.py 合成データの台本(30件と正解)
+  scenarios.py 合成データの台本(50件と正解)
   generate.py  台本から書類画像とゴールデンセットを作る: python data/generate.py
   synthetic/   作ったデータ(contracts.json、claims/、golden.json)
 evals/

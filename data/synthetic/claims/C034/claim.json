@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100134",
+  "claimant_name": "三浦 典子",
+  "admission_date": "2026-08-24",
+  "discharge_date": "2026-09-01",
+  "illness_name": "帯状疱疹",
+  "surgeries": [],
+  "claim_id": "C034",
+  "title": "和暦で画質の粗い診断書(帯状疱疹で9日入院)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

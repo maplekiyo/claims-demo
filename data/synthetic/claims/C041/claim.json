@@ -1,0 +1,13 @@
+{
+  "policy_no": "P-100141",
+  "claimant_name": "斎藤 美和",
+  "admission_date": "2026-10-01",
+  "discharge_date": "2026-10-11",
+  "illness_name": "急性腎盂腎炎",
+  "surgeries": [],
+  "claim_id": "C041",
+  "title": "11日入院で診断書なし(省略できるのは10日まで)",
+  "files": [
+    "receipt.jpg"
+  ]
+}

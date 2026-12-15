@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100137",
+  "claimant_name": "原田 和子",
+  "admission_date": "2026-05-01",
+  "discharge_date": "2026-06-30",
+  "illness_name": "心筋梗塞後の心不全",
+  "surgeries": [],
+  "claim_id": "C037",
+  "title": "入院61日(60日上限を1日超える)",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

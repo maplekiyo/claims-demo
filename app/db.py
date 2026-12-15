@@ -111,7 +111,7 @@ def files_dir(cid) -> Path:
 
 
 def reset():
-    """合成データ30件を受付済の状態で入れ直す(操作記録も消す)。AIのキャッシュは残す。"""
+    """合成データ50件を受付済の状態で入れ直す(操作記録も消す)。AIのキャッシュは残す。"""
     with _lock:
         if DB.exists():
             DB.unlink()

@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100145",
+  "claimant_name": "小島 進",
+  "admission_date": "2026-07-01",
+  "discharge_date": "2026-07-30",
+  "illness_name": "脳出血",
+  "surgeries": [],
+  "claim_id": "C045",
+  "title": "脳出血の入院中に誤嚥性肺炎を合併",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

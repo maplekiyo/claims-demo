@@ -1445,5 +1445,1007 @@
         }
       }
     ]
+  },
+  "C031": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 50000,
+    "breakdown": "入院 5,000円×10日",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "画像が読みにくい",
+    "claim_id": "C031",
+    "title": "ぼやけた診断書(肺炎で10日入院)",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "西村 陽子",
+          "birth_date": "1967-02-17",
+          "illness_name": "誤嚥性肺炎",
+          "onset_date": "2026-10-04",
+          "first_visit_date": "2026-10-06",
+          "admission_date": "2026-10-06",
+          "discharge_date": "2026-10-15",
+          "admission_purpose": "治療",
+          "clinical_notes": "発熱と呼吸苦で受診。胸部CTで両下葉に浸潤影。抗菌薬で改善し退院。",
+          "hospital_name": "東雲台総合病院",
+          "doctor_name": "藤井 誠",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "西村 陽子",
+          "hospital_name": "東雲台総合病院",
+          "period_from": "2026-10-06",
+          "period_to": "2026-10-15",
+          "care_type": "入院",
+          "amount": 92400,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C032": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 280000,
+    "breakdown": "入院 10,000円×8日 + 手術 10,000円×20倍",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "画像が読みにくい",
+    "claim_id": "C032",
+    "title": "薄くかすれたコピー(胆嚢炎で8日入院し手術)",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "福田 剛",
+          "birth_date": "1959-09-03",
+          "illness_name": "急性胆嚢炎",
+          "onset_date": "2026-09-13",
+          "first_visit_date": "2026-09-14",
+          "admission_date": "2026-09-14",
+          "discharge_date": "2026-09-21",
+          "admission_purpose": "治療",
+          "clinical_notes": "右季肋部痛と発熱で受診。超音波で胆嚢壁肥厚。翌日に手術施行。",
+          "hospital_name": "みどり野中央病院",
+          "doctor_name": "森田 健一",
+          "issue_date": "2026-11-20",
+          "surgeries": [
+            {
+              "name": "腹腔鏡下胆嚢摘出術",
+              "date": "2026-09-15",
+              "setting": "入院中"
+            }
+          ]
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "福田 剛",
+          "hospital_name": "みどり野中央病院",
+          "period_from": "2026-09-14",
+          "period_to": "2026-09-21",
+          "care_type": "入院",
+          "amount": 176300,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C033": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 20000,
+    "breakdown": "入院 5,000円×4日(診断書省略の条件を満たす)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "画像が読みにくい",
+    "claim_id": "C033",
+    "title": "大きく傾いた領収書だけ(4日入院)",
+    "documents": [
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "岡本 健",
+          "hospital_name": "ひばりが丘医療センター",
+          "period_from": "2026-11-02",
+          "period_to": "2026-11-05",
+          "care_type": "入院",
+          "amount": 41700,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C034": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 45000,
+    "breakdown": "入院 5,000円×9日",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "画像が読みにくい",
+    "claim_id": "C034",
+    "title": "和暦で画質の粗い診断書(帯状疱疹で9日入院)",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "三浦 典子",
+          "birth_date": "1957-12-05",
+          "illness_name": "帯状疱疹",
+          "onset_date": "2026-08-20",
+          "first_visit_date": "2026-08-24",
+          "admission_date": "2026-08-24",
+          "discharge_date": "2026-09-01",
+          "admission_purpose": "治療",
+          "clinical_notes": "左胸部に疼痛を伴う水疱。抗ウイルス薬の点滴治療のため入院。",
+          "hospital_name": "青葉台記念病院",
+          "doctor_name": "清水 由香",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "三浦 典子",
+          "hospital_name": "青葉台記念病院",
+          "period_from": "2026-08-24",
+          "period_to": "2026-09-01",
+          "care_type": "入院",
+          "amount": 83500,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C035": {
+    "category": "謝絶相当",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [],
+    "review_reasons": [
+      "治療目的でない入院"
+    ],
+    "expected_final": "謝絶",
+    "note": "",
+    "set": "検証",
+    "hard_type": "画像が読みにくい",
+    "claim_id": "C035",
+    "title": "ぼやけて傾いた診断書(検査のための入院)",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "藤原 学",
+          "birth_date": "1973-03-29",
+          "illness_name": "大腸ポリープの疑い",
+          "onset_date": "2026-09-10",
+          "first_visit_date": "2026-10-13",
+          "admission_date": "2026-10-13",
+          "discharge_date": "2026-10-15",
+          "admission_purpose": "検査(大腸内視鏡検査)",
+          "clinical_notes": "便潜血陽性のため精査目的で入院し大腸内視鏡検査を施行。ポリープは認めず、治療は行っていない。",
+          "hospital_name": "みどり野中央病院",
+          "doctor_name": "森田 健一",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "藤原 学",
+          "hospital_name": "みどり野中央病院",
+          "period_from": "2026-10-13",
+          "period_to": "2026-10-15",
+          "care_type": "入院",
+          "amount": 38600,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C036": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 300000,
+    "breakdown": "入院 5,000円×60日(上限ちょうど)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "高額のため査定責任者の承認対象",
+    "set": "検証",
+    "hard_type": "約款の境目",
+    "claim_id": "C036",
+    "title": "入院60日ちょうど",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "太田 誠一",
+          "birth_date": "1948-07-21",
+          "illness_name": "廃用症候群",
+          "onset_date": "2026-05-25",
+          "first_visit_date": "2026-06-01",
+          "admission_date": "2026-06-01",
+          "discharge_date": "2026-07-30",
+          "admission_purpose": "治療",
+          "clinical_notes": "肺炎後の筋力低下で歩行困難となり入院。リハビリを継続し自宅退院。",
+          "hospital_name": "ひばりが丘医療センター",
+          "doctor_name": "中島 隆",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "太田 誠一",
+          "hospital_name": "ひばりが丘医療センター",
+          "period_from": "2026-06-01",
+          "period_to": "2026-07-30",
+          "care_type": "入院",
+          "amount": 386000,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C037": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 600000,
+    "breakdown": "入院 10,000円×60日(61日入院、1入院60日まで)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "高額のため査定責任者の承認対象",
+    "set": "検証",
+    "hard_type": "約款の境目",
+    "claim_id": "C037",
+    "title": "入院61日(60日上限を1日超える)",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "原田 和子",
+          "birth_date": "1946-10-02",
+          "illness_name": "うっ血性心不全",
+          "onset_date": "2026-04-28",
+          "first_visit_date": "2026-05-01",
+          "admission_date": "2026-05-01",
+          "discharge_date": "2026-06-30",
+          "admission_purpose": "治療",
+          "clinical_notes": "呼吸困難で救急搬送。利尿薬と心臓リハビリで改善し退院。",
+          "hospital_name": "東雲台総合病院",
+          "doctor_name": "藤井 誠",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "原田 和子",
+          "hospital_name": "東雲台総合病院",
+          "period_from": "2026-05-01",
+          "period_to": "2026-06-30",
+          "care_type": "入院",
+          "amount": 512300,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C038": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 25000,
+    "breakdown": "入院 5,000円×5日(前回55日と通算し上限60日まで)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "約款の境目",
+    "claim_id": "C038",
+    "title": "退院の翌日から180日目に同じ病気で再入院",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "松井 昭",
+          "birth_date": "1950-05-14",
+          "illness_name": "慢性閉塞性肺疾患の急性増悪",
+          "onset_date": "2024-02-01",
+          "first_visit_date": "2026-09-06",
+          "admission_date": "2026-09-06",
+          "discharge_date": "2026-09-15",
+          "admission_purpose": "治療",
+          "clinical_notes": "3月に同じ病気で入院歴あり。在宅酸素療法中に呼吸困難が増悪し再入院。",
+          "hospital_name": "青葉台記念病院",
+          "doctor_name": "小川 直樹",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "松井 昭",
+          "hospital_name": "青葉台記念病院",
+          "period_from": "2026-09-06",
+          "period_to": "2026-09-15",
+          "care_type": "入院",
+          "amount": 118900,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C039": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 50000,
+    "breakdown": "入院 5,000円×10日(181日目なので前回と通算しない)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "約款の境目",
+    "claim_id": "C039",
+    "title": "退院の翌日から181日目に同じ病気で再入院",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "竹内 静香",
+          "birth_date": "1951-08-30",
+          "illness_name": "慢性閉塞性肺疾患の急性増悪",
+          "onset_date": "2024-02-01",
+          "first_visit_date": "2026-09-07",
+          "admission_date": "2026-09-07",
+          "discharge_date": "2026-09-16",
+          "admission_purpose": "治療",
+          "clinical_notes": "3月に同じ病気で入院歴あり。在宅酸素療法中に呼吸困難が増悪し再入院。",
+          "hospital_name": "青葉台記念病院",
+          "doctor_name": "小川 直樹",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "竹内 静香",
+          "hospital_name": "青葉台記念病院",
+          "period_from": "2026-09-07",
+          "period_to": "2026-09-16",
+          "care_type": "入院",
+          "amount": 121400,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C040": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 40000,
+    "breakdown": "入院 5,000円×8日(責任開始日から2年経過した日の入院)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "",
+    "set": "検証",
+    "hard_type": "約款の境目",
+    "claim_id": "C040",
+    "title": "責任開始前の発病だが、2年ちょうどの日に入院",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "金子 修平",
+          "birth_date": "1965-01-19",
+          "illness_name": "腰椎椎間板ヘルニア",
+          "onset_date": "2024-06-01",
+          "first_visit_date": "2024-06-10",
+          "admission_date": "2026-10-01",
+          "discharge_date": "2026-10-08",
+          "admission_purpose": "治療",
+          "clinical_notes": "2024年6月より腰痛と下肢のしびれで外来通院。症状が増悪し、神経ブロックと安静のため入院。",
+          "hospital_name": "さくら坂クリニック",
+          "doctor_name": "石井 亮",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "金子 修平",
+          "hospital_name": "さくら坂クリニック",
+          "period_from": "2026-10-01",
+          "period_to": "2026-10-08",
+          "care_type": "入院",
+          "amount": 74800,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C041": {
+    "category": "不備",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [
+      {
+        "code": "missing_doc",
+        "field": "診断書"
+      }
+    ],
+    "review_reasons": [
+      "不備"
+    ],
+    "expected_final": "差し戻し",
+    "note": "10日以内なら診断書を省略できるが、11日なので必要",
+    "set": "検証",
+    "hard_type": "約款の境目",
+    "claim_id": "C041",
+    "title": "11日入院で診断書なし(省略できるのは10日まで)",
+    "documents": [
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "斎藤 美和",
+          "hospital_name": "みどり野中央病院",
+          "period_from": "2026-10-01",
+          "period_to": "2026-10-11",
+          "care_type": "入院",
+          "amount": 99800,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C042": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 50000,
+    "breakdown": "入院 5,000円×10日(入院の原因は肺炎。糖尿病は入院の原因ではない)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "契約前からの糖尿病は併存しているだけで、入院の原因ではない",
+    "set": "検証",
+    "hard_type": "複数の病気",
+    "claim_id": "C042",
+    "title": "傷病名が2つ(肺炎と、契約前からの糖尿病)",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "上田 真由美",
+          "birth_date": "1960-11-26",
+          "illness_name": "細菌性肺炎、2型糖尿病",
+          "onset_date": "2026-09-18",
+          "first_visit_date": "2026-09-20",
+          "admission_date": "2026-09-20",
+          "discharge_date": "2026-09-29",
+          "admission_purpose": "治療",
+          "clinical_notes": "発熱と咳嗽で受診し肺炎の治療のため入院。2型糖尿病は2018年より内服治療中で、入院中も内服を継続。",
+          "hospital_name": "ひばりが丘医療センター",
+          "doctor_name": "中島 隆",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "上田 真由美",
+          "hospital_name": "ひばりが丘医療センター",
+          "period_from": "2026-09-20",
+          "period_to": "2026-09-29",
+          "care_type": "入院",
+          "amount": 97600,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C043": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 620000,
+    "breakdown": "入院 10,000円×22日 + 手術 10,000円×20倍 × 2件(別の日)",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "高額のため査定責任者の承認対象",
+    "set": "検証",
+    "hard_type": "複数の病気",
+    "claim_id": "C043",
+    "title": "心筋梗塞の入院中に胆嚢炎を発症し、別の日に2つの手術",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "野口 武",
+          "birth_date": "1956-03-08",
+          "illness_name": "急性心筋梗塞、急性胆嚢炎",
+          "onset_date": "2026-08-03",
+          "first_visit_date": "2026-08-03",
+          "admission_date": "2026-08-03",
+          "discharge_date": "2026-08-24",
+          "admission_purpose": "治療",
+          "clinical_notes": "胸痛で救急搬送され同日カテーテル治療。入院中の8月12日に右季肋部痛と発熱があり急性胆嚢炎と診断、14日に手術。",
+          "hospital_name": "東雲台総合病院",
+          "doctor_name": "藤井 誠",
+          "issue_date": "2026-11-20",
+          "surgeries": [
+            {
+              "name": "経皮的冠動脈形成術",
+              "date": "2026-08-03",
+              "setting": "入院中"
+            },
+            {
+              "name": "腹腔鏡下胆嚢摘出術",
+              "date": "2026-08-14",
+              "setting": "入院中"
+            }
+          ]
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "野口 武",
+          "hospital_name": "東雲台総合病院",
+          "period_from": "2026-08-03",
+          "period_to": "2026-08-24",
+          "care_type": "入院",
+          "amount": 684200,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C044": {
+    "category": "判断困難",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [],
+    "review_reasons": [
+      "同じ病気の再入院か不明"
+    ],
+    "expected_final": "要確認後に判断",
+    "note": "病名は違うが、医学上重要な関係がある病気として通算するかの判断が要る",
+    "set": "検証",
+    "hard_type": "複数の病気",
+    "claim_id": "C044",
+    "title": "胆石症の退院後、胆石が原因の膵炎で再入院",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "菅原 光",
+          "birth_date": "1970-08-12",
+          "illness_name": "胆石性急性膵炎",
+          "onset_date": "2026-08-16",
+          "first_visit_date": "2026-08-17",
+          "admission_date": "2026-08-17",
+          "discharge_date": "2026-08-28",
+          "admission_purpose": "治療",
+          "clinical_notes": "5月に胆石症で入院歴あり(手術は未施行)。総胆管結石による急性膵炎で入院。",
+          "hospital_name": "みどり野中央病院",
+          "doctor_name": "森田 健一",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "菅原 光",
+          "hospital_name": "みどり野中央病院",
+          "period_from": "2026-08-17",
+          "period_to": "2026-08-28",
+          "care_type": "入院",
+          "amount": 143500,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C045": {
+    "category": "正常",
+    "recommendation": "支払",
+    "amount": 300000,
+    "breakdown": "入院 10,000円×30日",
+    "deficiencies": [],
+    "review_reasons": [],
+    "expected_final": "支払",
+    "note": "高額のため査定責任者の承認対象",
+    "set": "検証",
+    "hard_type": "複数の病気",
+    "claim_id": "C045",
+    "title": "脳出血の入院中に誤嚥性肺炎を合併",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "小島 進",
+          "birth_date": "1949-06-27",
+          "illness_name": "脳出血、誤嚥性肺炎",
+          "onset_date": "2026-07-01",
+          "first_visit_date": "2026-07-01",
+          "admission_date": "2026-07-01",
+          "discharge_date": "2026-07-30",
+          "admission_purpose": "治療",
+          "clinical_notes": "右片麻痺で救急搬送。CTで左被殻出血。入院中に誤嚥性肺炎を合併し抗菌薬で治療。リハビリ病院へ転院。",
+          "hospital_name": "ひばりが丘医療センター",
+          "doctor_name": "中島 隆",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "小島 進",
+          "hospital_name": "ひばりが丘医療センター",
+          "period_from": "2026-07-01",
+          "period_to": "2026-07-30",
+          "care_type": "入院",
+          "amount": 435900,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C046": {
+    "category": "不備",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [
+      {
+        "code": "name_mismatch",
+        "field": "領収書.患者氏名"
+      }
+    ],
+    "review_reasons": [
+      "不備"
+    ],
+    "expected_final": "差し戻し",
+    "note": "",
+    "set": "検証",
+    "hard_type": "項目の欠けと食い違い",
+    "claim_id": "C046",
+    "title": "領収書の患者名が1字違う",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "中川 美保",
+          "birth_date": "1986-01-30",
+          "illness_name": "急性虫垂炎",
+          "onset_date": "2026-10-18",
+          "first_visit_date": "2026-10-19",
+          "admission_date": "2026-10-19",
+          "discharge_date": "2026-10-25",
+          "admission_purpose": "治療",
+          "clinical_notes": "右下腹部痛で受診。抗菌薬による保存的治療で改善し退院。",
+          "hospital_name": "青葉台記念病院",
+          "doctor_name": "小川 直樹",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "中川 美穂",
+          "hospital_name": "青葉台記念病院",
+          "period_from": "2026-10-19",
+          "period_to": "2026-10-25",
+          "care_type": "入院",
+          "amount": 68200,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C047": {
+    "category": "不備",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [
+      {
+        "code": "hospital_mismatch",
+        "field": "領収書.医療機関名"
+      }
+    ],
+    "review_reasons": [
+      "不備"
+    ],
+    "expected_final": "差し戻し",
+    "note": "同じ期間の入院で病院名が違う。別の入院の領収書が添付された可能性",
+    "set": "検証",
+    "hard_type": "項目の欠けと食い違い",
+    "claim_id": "C047",
+    "title": "領収書の医療機関名が診断書と違う",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "安藤 隆之",
+          "birth_date": "1976-09-14",
+          "illness_name": "感染性腸炎",
+          "onset_date": "2026-09-07",
+          "first_visit_date": "2026-09-08",
+          "admission_date": "2026-09-08",
+          "discharge_date": "2026-09-14",
+          "admission_purpose": "治療",
+          "clinical_notes": "嘔吐と下痢で脱水となり入院。輸液で改善し退院。",
+          "hospital_name": "みどり野中央病院",
+          "doctor_name": "森田 健一",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "安藤 隆之",
+          "hospital_name": "ひばりが丘医療センター",
+          "period_from": "2026-09-08",
+          "period_to": "2026-09-14",
+          "care_type": "入院",
+          "amount": 63100,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C048": {
+    "category": "不備",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [
+      {
+        "code": "surgery_mismatch",
+        "field": "手術"
+      }
+    ],
+    "review_reasons": [
+      "不備"
+    ],
+    "expected_final": "差し戻し",
+    "note": "請求者が手術給付金を請求し忘れている可能性(請求漏れ)",
+    "set": "検証",
+    "hard_type": "項目の欠けと食い違い",
+    "claim_id": "C048",
+    "title": "請求に手術の記載がないが、診断書には手術あり",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "石田 涼子",
+          "birth_date": "1982-07-04",
+          "illness_name": "左卵巣嚢腫",
+          "onset_date": "2026-07-01",
+          "first_visit_date": "2026-10-26",
+          "admission_date": "2026-10-26",
+          "discharge_date": "2026-11-02",
+          "admission_purpose": "治療",
+          "clinical_notes": "下腹部痛で受診。左卵巣嚢腫を認め、待機的に手術施行。",
+          "hospital_name": "青葉台記念病院",
+          "doctor_name": "清水 由香",
+          "issue_date": "2026-11-20",
+          "surgeries": [
+            {
+              "name": "腹腔鏡下卵巣嚢腫摘出術",
+              "date": "2026-10-27",
+              "setting": "入院中"
+            }
+          ]
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "石田 涼子",
+          "hospital_name": "青葉台記念病院",
+          "period_from": "2026-10-26",
+          "period_to": "2026-11-02",
+          "care_type": "入院",
+          "amount": 154800,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C049": {
+    "category": "不備",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [
+      {
+        "code": "missing_field",
+        "field": "診断書.傷病名"
+      }
+    ],
+    "review_reasons": [
+      "不備"
+    ],
+    "expected_final": "差し戻し",
+    "note": "",
+    "set": "検証",
+    "hard_type": "項目の欠けと食い違い",
+    "claim_id": "C049",
+    "title": "診断書の傷病名が空欄",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "村田 哲也",
+          "birth_date": "1969-10-21",
+          "illness_name": null,
+          "onset_date": "2026-09-27",
+          "first_visit_date": "2026-09-28",
+          "admission_date": "2026-09-28",
+          "discharge_date": "2026-10-04",
+          "admission_purpose": "治療",
+          "clinical_notes": "右腰背部の激痛で受診。CTで右尿管結石。鎮痛と輸液で排石を確認し退院。",
+          "hospital_name": "さくら坂クリニック",
+          "doctor_name": "石井 亮",
+          "issue_date": "2026-11-20",
+          "surgeries": []
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "村田 哲也",
+          "hospital_name": "さくら坂クリニック",
+          "period_from": "2026-09-28",
+          "period_to": "2026-10-04",
+          "care_type": "入院",
+          "amount": 58400,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
+  },
+  "C050": {
+    "category": "不備",
+    "recommendation": "要確認",
+    "amount": null,
+    "breakdown": "",
+    "deficiencies": [
+      {
+        "code": "missing_field",
+        "field": "診断書.手術日"
+      }
+    ],
+    "review_reasons": [
+      "不備"
+    ],
+    "expected_final": "差し戻し",
+    "note": "",
+    "set": "検証",
+    "hard_type": "項目の欠けと食い違い",
+    "claim_id": "C050",
+    "title": "同じ日の2つの手術のうち1つの手術日が空欄",
+    "documents": [
+      {
+        "file": "diagnosis.jpg",
+        "doc_type": "診断書",
+        "fields": {
+          "patient_name": "久保 直人",
+          "birth_date": "1963-05-09",
+          "illness_name": "上行結腸がん、胆嚢結石症",
+          "onset_date": "2026-08-20",
+          "first_visit_date": "2026-10-05",
+          "admission_date": "2026-10-05",
+          "discharge_date": "2026-10-16",
+          "admission_purpose": "治療",
+          "clinical_notes": "検診の便潜血陽性から上行結腸がんと診断。胆嚢結石を合併しており同時に摘出。",
+          "hospital_name": "東雲台総合病院",
+          "doctor_name": "藤井 誠",
+          "issue_date": "2026-11-20",
+          "surgeries": [
+            {
+              "name": "腹腔鏡下結腸切除術",
+              "date": "2026-10-06",
+              "setting": "入院中"
+            },
+            {
+              "name": "腹腔鏡下胆嚢摘出術",
+              "date": null,
+              "setting": "入院中"
+            }
+          ]
+        }
+      },
+      {
+        "file": "receipt.jpg",
+        "doc_type": "領収書",
+        "fields": {
+          "patient_name": "久保 直人",
+          "hospital_name": "東雲台総合病院",
+          "period_from": "2026-10-05",
+          "period_to": "2026-10-16",
+          "care_type": "入院",
+          "amount": 402600,
+          "issue_date": "2026-11-18"
+        }
+      }
+    ]
   }
 }

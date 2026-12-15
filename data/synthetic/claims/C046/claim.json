@@ -1,0 +1,14 @@
+{
+  "policy_no": "P-100146",
+  "claimant_name": "中川 美保",
+  "admission_date": "2026-10-19",
+  "discharge_date": "2026-10-25",
+  "illness_name": "急性虫垂炎",
+  "surgeries": [],
+  "claim_id": "C046",
+  "title": "領収書の患者名が1字違う",
+  "files": [
+    "diagnosis.jpg",
+    "receipt.jpg"
+  ]
+}

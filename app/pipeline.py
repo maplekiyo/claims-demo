@@ -246,6 +246,11 @@ def process(claim: dict, contract: dict, files: list[Path], ai, edits: dict | No
         if rec.get("patient_name") and norm_name(rec["patient_name"]) != norm_name(insured):
             add_def("name_mismatch", "領収書.患者氏名", "領収書の患者氏名が被保険者と違う", doc="領収書",
                     claim_value=insured, doc_value=rec["patient_name"])
+        # 領収書と診断書で医療機関が違う(検証の C047 で見つかった漏れ)。法人名の有無などの言い方違いは同じとみなす
+        rh, dh = norm_name(rec.get("hospital_name")), norm_name((diag or {}).get("hospital_name"))
+        if rh and dh and rh not in dh and dh not in rh:
+            add_def("hospital_mismatch", "領収書.医療機関名", "領収書の医療機関名が診断書と違う", doc="領収書",
+                    claim_value=diag["hospital_name"], doc_value=rec["hospital_name"])
         if rec_has_dates:
             ref_a = (diag or {}).get("admission_date") or (None if diag else claim.get("admission_date"))
             ref_d = (diag or {}).get("discharge_date") or (None if diag else claim.get("discharge_date"))
@@ -414,6 +419,9 @@ def return_letter(claim, insured, deficiencies):
         elif d["code"] == "name_mismatch":
             lines.append(f"{i}. {d['field'].replace('.', 'の')}が「{d['doc_value']}」となっており、被保険者({d['claim_value']})と一致しません。"
                          "書類をご確認ください。")
+        elif d["code"] == "hospital_mismatch":
+            lines.append(f"{i}. 領収書の医療機関名が「{d['doc_value']}」となっており、診断書の医療機関({d['claim_value']})と一致しません。"
+                         "同じ入院の領収書かご確認ください。")
         elif d["code"] in ("date_mismatch", "surgery_mismatch"):
             lines.append(f"{i}. ご請求の{d['field']}({d['claim_value']})と書類の記載({d['doc_value']})が異なります。"
                          "正しい内容をお知らせください。")
