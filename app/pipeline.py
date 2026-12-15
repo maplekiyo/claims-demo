@@ -121,6 +121,23 @@ def run_judge(ai, cache: Path, context: dict, cached_judge, cached_meta, cached_
     return judge, meta
 
 
+def match_previous(same_list: list, h: dict, i: int, n_prev: int):
+    """当てはめ結果から、前回入院 h に対する判断を探す。
+    AIは previous_illness に「脳梗塞(2026-03-02入院〜2026-05-05退院)」のように日付を添えて返すことがあるので、
+    完全一致だけでなく、傷病名で始まるものも同じ前回入院とみなす。
+    それでも見つからず、前回入院と判断の数が同じなら、並び順で対応させる。"""
+    name = norm_name(h["illness"])
+    exact = [x for x in same_list if norm_name(x.get("previous_illness") or "") == name]
+    if exact:
+        return exact[0]
+    prefix = [x for x in same_list if norm_name(x.get("previous_illness") or "").startswith(name)]
+    if len(prefix) == 1:
+        return prefix[0]
+    if len(same_list) == n_prev and i < len(same_list):
+        return same_list[i]
+    return None
+
+
 # ------------------------------------------------------------------ 本体
 def pick(docs, t):
     return next((d for d in docs if d["doc_type"] == t), None)
@@ -332,8 +349,8 @@ def process(claim: dict, contract: dict, files: list[Path], ai, edits: dict | No
     # 再入院の通算(第2条)
     used = 0
     same_list = judge.get("same_illness_as_previous") or []
-    for h in prev:
-        j = next((x for x in same_list if x.get("previous_illness") == h["illness"]), None)
+    for i, h in enumerate(prev):
+        j = match_previous(same_list, h, i, len(prev))
         jj = (j or {}).get("judgment", "不明確")
         if jj == "同じ病気":
             used += h["days_paid"]

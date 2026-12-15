@@ -4,6 +4,8 @@
   python -m evals.run_eval              # .env の AI_MODE に従う(既定は claude)
   python -m evals.run_eval --mode mock  # Claude を呼ばずにロジックだけ確かめる
   python -m evals.run_eval --only C013 C021 --force   # 一部だけ、キャッシュを使わずに
+  python -m evals.run_eval --replay evals/results/<日時>-claude.json
+      # 保存したAIの出力をそのまま使い、プログラム側の直しだけを確かめる(Claudeを呼ばない)
 
 結果: evals/report.md(人が読む)と evals/results/<日時>.json(全出力)。
 """
@@ -96,6 +98,28 @@ def guess_failure_type(gold, res, field_errors):
     return types
 
 
+class ReplayAI:
+    """前回の評価で保存したAIの出力(読み取りと当てはめ)を返す。プロンプトの直しはここでは確かめられない。"""
+    mode = "replay"
+
+    def __init__(self, results_path):
+        data = json.loads(Path(results_path).read_text(encoding="utf-8"))
+        self.source = data.get("mode")
+        self.outs = {o["claim_id"]: o["result"] for o in data["outputs"] if "result" in o}
+        self.cid = None
+
+    def read_documents(self, files):
+        self.cid = Path(files[0]).parent.name
+        r = self.outs[self.cid]
+        return {"documents": r["documents"]}, (r.get("ai_meta") or {}).get("read") or {}
+
+    def judge(self, context):
+        r = self.outs[self.cid]
+        if r.get("judgment_error") or r.get("judgment") is None:
+            raise RuntimeError(f"保存した出力に当てはめの結果がない: {r.get('judgment_error')}")
+        return r["judgment"], {}
+
+
 def run_one(ai, cid, gold, contracts, force):
     cdir = DATA / "claims" / cid
     claim = json.loads((cdir / "claim.json").read_text(encoding="utf-8"))
@@ -115,12 +139,17 @@ def main():
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--force", action="store_true", help="キャッシュを使わずにAIを呼び直す")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--replay", help="保存した評価結果(evals/results/*.json)のAI出力を使い回す")
     args = ap.parse_args()
     load_env()
-    ai = make_ai(args.mode)
+    ai = ReplayAI(args.replay) if args.replay else make_ai(args.mode)
+    if args.replay:
+        args.force = True  # キャッシュではなく保存した出力を使う
     golden = json.loads((DATA / "golden.json").read_text(encoding="utf-8"))
     contracts = json.loads((DATA / "contracts.json").read_text(encoding="utf-8"))
     ids = args.only or sorted(golden)
+    if args.replay:
+        ids = [c for c in ids if c in ai.outs]
     print(f"{len(ids)}件を評価します(AI: {ai.mode})")
     with ThreadPoolExecutor(max_workers=args.workers if ai.mode == "claude" else 1) as ex:
         outs = list(ex.map(lambda c: run_one(ai, c, golden[c], contracts, args.force), ids))
@@ -181,9 +210,10 @@ def main():
         json.dumps(dict(mode=ai.mode, metrics=metrics, counts=m, outputs=outs), ensure_ascii=False, indent=1, default=str),
         encoding="utf-8")
     report = render(ai.mode, stamp, metrics, m, rows, n)
-    (OUT / "report.md").write_text(report, encoding="utf-8")
+    name = "report-replay.md" if ai.mode == "replay" else "report.md"  # 再生では本番の評価レポートを上書きしない
+    (OUT / name).write_text(report, encoding="utf-8")
     print(report.split("## 失敗の一覧")[0])
-    print(f"詳細: evals/report.md と evals/results/{stamp}-{ai.mode}.json")
+    print(f"詳細: evals/{name} と evals/results/{stamp}-{ai.mode}.json")
 
 
 def pct(x):

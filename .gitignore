@@ -3,3 +3,4 @@
 __pycache__/
 var/
 evals/results/
+evals/report-replay.md
