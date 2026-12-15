@@ -42,6 +42,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: リポジトリに入っている前回の結果を消す(今回の結果と混ざらないように)
+        run: rm -f evals/report.md evals/results/*.json
+
       - name: APIキーが登録されているか確かめる
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
@@ -56,9 +59,6 @@ jobs:
 
       - name: 依存パッケージを入れる
         run: pip install -r requirements.txt
-
-      - name: リポジトリに入っている前回の結果を消す(今回の結果と混ざらないように)
-        run: rm -f evals/report.md evals/results/*.json
 
       - name: Claude で評価する
         env:
