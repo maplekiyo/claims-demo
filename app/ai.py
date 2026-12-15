@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import threading
 import json
 import os
 import time
@@ -191,8 +192,18 @@ JUDGE_PROMPT = """あなたは生命保険の給付金査定を手伝う担当�
 {policy}"""
 
 
+_CLIENT = None
+_CLIENT_LOCK = threading.Lock()
+
+
 def _client():
-    return anthropic.Anthropic()
+    """クライアントは1つを使い回す。一時トークン方式では、GitHub のトークン1つで交換できるのは1回だけなので、
+    呼び出しごとに作ると2回目以降の交換が 401 になる。"""
+    global _CLIENT
+    with _CLIENT_LOCK:
+        if _CLIENT is None:
+            _CLIENT = anthropic.Anthropic()
+        return _CLIENT
 
 
 def _call(content, schema, max_tokens=16000):
