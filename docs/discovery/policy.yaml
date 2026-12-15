@@ -1,0 +1,23 @@
+# 架空約款の数字(練習用。実在の商品の条件ではない)
+# 説明は 05-scope-and-policy.md。プログラム側の値は app/policy.py。
+inpatient_benefit:            # 入院給付金: 入院日額 × 入院日数
+  max_days_per_stay: 60       # 1回の入院は60日まで  (policy.py: MAX_DAYS_PER_STAY)
+readmission:                  # 再入院: 同じ病気なら1回の入院として日数を合算
+  window_days: 180            # 退院の翌日から180日以内  (policy.py: READMISSION_WINDOW_DAYS)
+surgery_benefit:              # 手術給付金: 入院日額 × 倍率
+  multiplier:                 # (policy.py: SURGERY_MULTIPLIER)
+    inpatient: 20             # 入院中の手術
+    outpatient: 5             # 外来の手術
+  same_day_multiple: highest_one   # 同じ日に複数受けたら一番高いもの1つ
+exclusions:                   # 対象外
+  non_treatment: true         # 美容や検査など治療を目的としない入院・手術
+  pre_existing:               # 責任開始日より前に発病した病気
+    grace_years: 2            # 責任開始日から2年経ってからの入院は対象  (policy.py: PRE_EXISTING_GRACE_YEARS)
+diagnosis_omission:           # 診断書の省略
+  max_stay_days: 10           # 入院が10日以内  (policy.py: OMIT_DIAGNOSIS_MAX_DAYS)
+  requires_discharged: true   # 退院済み
+  requires_no_surgery: true   # 手術なし
+  requires_receipt_with_dates: true   # 入退院日の載った領収書がある
+payment_deadline:             # 支払期限: 書類が揃った日の翌日から
+  business_days: 5            # 5営業日以内
+  if_confirmation_needed_days: 45   # 確認が要る場合は45日以内
