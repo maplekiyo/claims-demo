@@ -43,6 +43,16 @@ uvicorn app.main:app --reload --port 8000
 ブラウザで http://localhost:8000 を開きます。初回起動時に合成データ30件が「受付済」で入ります。
 画面右上の「役割」で、受付担当・査定担当・査定責任者を切り替えます(ログインはありません)。
 
+画面は3案あります。どれも同じAPIを使い、右上の「画面の案」で行き来できます。比べ方は [docs/prototype/ui-comparison.md](docs/prototype/ui-comparison.md) にあります。
+
+| 案 | URL |
+|---|---|
+| 素のHTML(試作の画面) | http://localhost:8000/ |
+| React | http://localhost:8000/react/ |
+| Tailwind(素のHTML + Tailwind) | http://localhost:8000/tailwind/ |
+
+React案とTailwind案はビルド済みのファイルが入っているので、見るだけなら Node.js はいりません。画面のコードを直したときのビルドの仕方は比較のページにあります。
+
 ## 3. 試し方(ユーザーストーリーとの対応)
 
 | 試すこと | 操作 | ストーリー |
@@ -102,7 +112,12 @@ app/
   mock_ai.py   モック(合成データの正解を返す)
   policy.py    架空約款と、日数・金額の計算
   db.py        SQLite(var/app.db)と添付ファイル(var/files/)
-  static/      画面(HTML/CSS/JavaScript、ビルド不要)
+  static/      画面1: 素のHTML/CSS/JavaScript(ビルド不要)
+  static_react/     画面2: React案のビルド結果(元は frontends/react/)
+  static_tailwind/  画面3: Tailwind案(CSSの元は frontends/tailwind/)
+frontends/
+  react/       React案のソース(Vite)
+  tailwind/    Tailwind案のCSSのビルド設定
 data/
   scenarios.py 合成データの台本(30件と正解)
   generate.py  台本から書類画像とゴールデンセットを作る: python data/generate.py

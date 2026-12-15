@@ -5,6 +5,7 @@
 | ファイル | 中身 |
 | --- | --- |
 | [trial-notes.md](trial-notes.md) | 試用メモ(査定担当役が画面で請求を通したときの記録) |
+| [ui-comparison.md](ui-comparison.md) | 画面3案(素のHTML / React / Tailwind)の比べ方と比較表 |
 | [evals/report.md](../../evals/report.md) | エラー分析(最新の評価レポートと失敗一覧) |
 | [evals/results/](../../evals/results/) | 評価の全出力(JSON) |
 

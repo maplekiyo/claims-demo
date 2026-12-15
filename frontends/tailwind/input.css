@@ -1,0 +1,22 @@
+/* Tailwind案の入力CSS。npm run build で app/static_tailwind/tailwind.css を作る。
+   見た目の大部分は app/static_tailwind の HTML と app.js に書いたクラスで決める。
+   ここに置くのは、素のタグ(表、入力欄、ボタン、見出し)の基本の見た目だけ。 */
+@import "tailwindcss";
+@source "../../app/static_tailwind";
+
+@theme {
+  --font-sans: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
+@layer base {
+  a { @apply text-indigo-600 hover:text-indigo-800; }
+  h1 { @apply mb-3 text-xl font-bold text-slate-900; }
+  h2 { @apply mb-2.5 text-[15px] font-semibold text-slate-900; }
+  table { @apply w-full border-collapse; }
+  th, td { @apply border-b border-slate-200 px-2 py-1.5 text-left align-top; }
+  th { @apply bg-slate-50 text-xs font-semibold text-slate-500; }
+  input, select, textarea { @apply rounded-md border border-slate-300 bg-white px-2 py-1 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200; }
+  input[type="file"] { @apply border-0 px-0 file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1; }
+  textarea { @apply w-full; }
+  button { @apply cursor-pointer rounded-md border border-slate-300 bg-white px-3.5 py-1.5 font-medium shadow-sm hover:bg-slate-50 disabled:cursor-default disabled:opacity-50; }
+}

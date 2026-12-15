@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入院・手術給付金 請求デモ(Tailwind案)</title>
+<link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="bg-slate-100 text-slate-800 text-sm leading-relaxed">
+<header class="sticky top-0 z-10 flex flex-wrap items-center gap-6 bg-slate-900 px-5 py-3 text-slate-100 shadow">
+  <div class="flex items-center gap-2">
+    <a href="#/" class="text-base font-bold text-white">入院・手術給付金 請求デモ</a>
+    <span class="rounded-full border border-slate-600 px-2 text-[11px] text-slate-300">合成データ・練習用</span>
+  </div>
+  <nav class="flex gap-4 [&_a]:text-slate-300 [&_a:hover]:text-white">
+    <a href="#/">請求一覧</a>
+    <a href="#/new">新しい請求を受け付ける</a>
+    <a href="#/stats">操作記録と評価セット候補</a>
+    <a href="#/policy">架空約款</a>
+  </nav>
+  <div class="ml-auto flex items-center gap-3">
+    <span class="text-xs text-slate-400">画面の案: <a href="/" data-ui class="text-slate-300 hover:text-white">素のHTML</a> | <a href="/react/" data-ui class="text-slate-300 hover:text-white">React</a> | <b class="text-white">Tailwind</b></span>
+    <span id="mode"></span>
+    <label class="text-slate-300">役割
+      <select id="role" class="!bg-slate-800 !text-white !border-slate-600">
+        <option>受付担当</option><option>査定担当</option><option>査定責任者</option>
+      </select>
+    </label>
+  </div>
+</header>
+<main id="main" class="mx-auto max-w-[1500px] p-5"></main>
+<div id="toast" hidden class="fixed bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-white shadow-lg"></div>
+<script src="app.js"></script>
+</body>
+</html>

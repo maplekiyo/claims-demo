@@ -7,8 +7,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -18,6 +18,9 @@ from .settings import load_env, make_ai
 load_env()
 AI = make_ai()
 STATIC = Path(__file__).resolve().parent / "static"
+# 画面は3案(素のHTML: /、React: /react/、Tailwind: /tailwind/)。APIはどれも同じ。
+STATIC_REACT = Path(__file__).resolve().parent / "static_react"          # frontends/react のビルド結果
+STATIC_TAILWIND = Path(__file__).resolve().parent / "static_tailwind"
 GOLDEN_IDS = set(json.loads((db.SYN / "golden.json").read_text(encoding="utf-8")))
 POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("AI_WORKERS", "3")))
 ROLES = ("受付担当", "査定担当", "査定責任者")
@@ -313,4 +316,13 @@ def reset():
     return dict(ok=True, count=len(db.all_claims()))
 
 
+@app.get("/react", include_in_schema=False)
+@app.get("/tailwind", include_in_schema=False)
+def ui_slash(request: Request):
+    return RedirectResponse(request.url.path + "/")
+
+
+if STATIC_REACT.exists():
+    app.mount("/react", StaticFiles(directory=STATIC_REACT, html=True), name="react")
+app.mount("/tailwind", StaticFiles(directory=STATIC_TAILWIND, html=True), name="tailwind")
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
